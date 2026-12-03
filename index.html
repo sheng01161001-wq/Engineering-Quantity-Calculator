@@ -5,100 +5,126 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>工程數量計算機</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
+/* ===== 藍曬圖＋紅筆（v44） ===== */
 :root{
-  --bg:#eef2f7; --card:#ffffff; --ink:#16202c; --muted:#627080; --line:#d9e1ea;
-  --accent:#e4572e; --accent-soft:#fdece6; --steel:#1f3a5f; --ok:#2b8a3e;
-  --r:14px;
+  --bg:#173f74; --card:transparent; --ink:#eef4fb; --muted:#a3bbd9; --line:rgba(232,241,252,.42);
+  --accent:#ff5a52; --accent-btn:#e5322b; --accent-soft:rgba(255,255,255,.05); --steel:#eef4fb; --navy:#173f74; --ok:#2b8a3e;
+  --num:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r:0px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Noto Sans TC",system-ui,-apple-system,sans-serif;font-size:16px}
-body{padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(24px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+html{background:#173f74}
+html,body{margin:0;color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,sans-serif;font-size:16px}
+body{min-height:100vh;background-color:#173f74;
+  background-image:
+   radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.09),transparent 50%),
+   radial-gradient(ellipse at 90% 100%,rgba(0,8,30,.32),transparent 55%),
+   linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),
+   linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+  background-size:100% 100%,100% 100%,20px 20px,20px 20px;background-attachment:fixed,fixed,local,local;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(24px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+a{color:var(--ink)}
 .wrap{max-width:560px;margin:0 auto;padding:12px 14px}
-header{display:flex;align-items:center;gap:10px;padding:6px 2px 12px}
+header{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line)}
 .logo{height:52px;width:auto;flex:none;display:block}
-header h1{font-size:20px;margin:0;font-weight:900;letter-spacing:.5px}
-header p{margin:0;font-size:12px;color:var(--muted)}
-.tabs{display:grid;grid-template-columns:1fr 1fr;background:#dce4ee;border-radius:12px;padding:4px;gap:4px;position:sticky;top:0;z-index:5}
-.tabs button{border:0;background:transparent;padding:11px 6px;border-radius:9px;font:inherit;font-weight:700;color:var(--muted);font-size:15px}
-.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+header h1{font-size:20px;margin:0;font-weight:900;letter-spacing:2px}
+header p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.tblock{display:grid;grid-template-columns:1fr 1fr 1fr;border:1.5px solid var(--line);border-top:0;font-family:var(--num);font-size:10.5px;color:var(--muted)}
+.tblock div{padding:3px 7px;border-right:1px solid var(--line);white-space:nowrap}
+.tblock div:last-child{border-right:0}
+.tblock b{color:var(--ink)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1.5px solid var(--line);margin-top:12px;position:sticky;top:0;z-index:5}
+.tabs button{border:0;background:transparent;padding:11px 6px;font:inherit;font-weight:700;color:var(--muted);font-size:15px}
+.tabs button.on{background:var(--ink);color:var(--navy)}
 .tabs small{display:block;font-weight:400;font-size:11px}
-.card{background:var(--card);border-radius:var(--r);padding:14px;margin-top:12px;border:1px solid var(--line)}
-.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
-.card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.card{background:var(--card);padding:14px;margin-top:14px;border:1.5px solid var(--line)}
+.card h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.card h2 .dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--accent)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .grid.g3{grid-template-columns:repeat(3,1fr)}
 label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
-input,select{width:100%;font:inherit;font-size:17px;padding:10px 10px;border:1.5px solid var(--line);border-radius:10px;background:#f8fafc;color:var(--ink);appearance:none;-webkit-appearance:none}
+input,select{width:100%;font:inherit;font-size:17px;padding:10px 10px;border:1.5px solid var(--line);border-radius:0;background:rgba(255,255,255,.06);color:var(--ink);appearance:none;-webkit-appearance:none}
+input[type=number]{font-family:var(--num);font-weight:700}
+input::placeholder{color:rgba(232,241,252,.4)}
+option,optgroup{color:#16202c;background:#fff}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px;font-size:15px}
-input:focus,select:focus{outline:none;border-color:var(--accent);background:#fff}
-.dims input{font-size:22px;font-weight:700;text-align:center}
+input:focus,select:focus{outline:none;border-color:var(--ink);background-color:rgba(255,255,255,.14)}
+/* 尺寸欄：底線＋|←→| 尺寸線 */
+.dims input{font-size:22px;text-align:center;background:transparent;border:0;padding:6px 4px 4px}
+.dims input:focus{background:rgba(255,255,255,.12)}
+.dims>div:not(.hidden):not(:last-child){padding-bottom:12px;background:
+  linear-gradient(var(--ink),var(--ink)) left bottom 4px/100% 1.2px no-repeat,
+  linear-gradient(var(--ink),var(--ink)) left bottom/1.2px 10px no-repeat,
+  linear-gradient(var(--ink),var(--ink)) right bottom/1.2px 10px no-repeat,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 4L8 0V8Z' fill='%23eef4fb'/%3E%3C/svg%3E") left 1px bottom 1px/8px 8px no-repeat,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M8 4L0 0V8Z' fill='%23eef4fb'/%3E%3C/svg%3E") right 1px bottom 1px/8px 8px no-repeat}
 .unitrow{display:flex;flex-wrap:wrap;row-gap:8px;gap:6px;align-items:center;justify-content:space-between;margin-bottom:10px}
-.seg{display:inline-flex;background:#e6ecf3;border-radius:9px;padding:3px}
-.seg button{white-space:nowrap;border:0;background:transparent;font:inherit;font-size:13px;padding:5px 9px;border-radius:7px;color:var(--muted);font-weight:700}
-.seg button.on{background:var(--steel);color:#fff}
+.seg{display:inline-flex;border:1.5px solid var(--line);padding:0}
+.seg button{white-space:nowrap;border:0;background:transparent;font:inherit;font-size:13px;padding:6px 10px;color:var(--muted);font-weight:700}
+.seg button.on{background:var(--ink);color:var(--navy)}
 .big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.stat{background:var(--steel);color:#fff;border-radius:12px;padding:12px}
-.stat.alt{background:var(--accent)}
-.stat .k{font-size:12px;opacity:.8}
-.stat .v{font-size:26px;font-weight:900;line-height:1.15;word-break:break-all}
-.stat .u{font-size:13px;font-weight:500;opacity:.85;margin-left:3px}
-.res{margin-top:12px;background:var(--accent-soft);border-radius:10px;padding:10px 12px}
-.row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px dashed #f5c6b4;gap:8px}
+.stat{background:rgba(255,255,255,.04);color:var(--ink);border:1.5px solid var(--line);border-radius:0!important;padding:10px 12px}
+.stat.alt{border-color:var(--accent)}
+.stat.alt .v{color:var(--accent)}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font-family:var(--num);font-size:26px;font-weight:700;line-height:1.15;word-break:break-all;font-variant-numeric:tabular-nums}
+.stat .u{font-family:"Noto Sans TC",sans-serif;font-size:13px;font-weight:500;color:var(--muted);margin-left:3px}
+.res{margin-top:12px;background:var(--accent-soft);border:1.5px dashed var(--line);padding:10px 12px}
+.row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--line);gap:8px}
 .row:last-child{border-bottom:0}
-.row span{color:#8a3416;font-size:14px}
-.row b{font-size:18px;font-weight:900;text-align:right}
-.row b small{font-size:12px;font-weight:500;color:#8a3416;margin-left:2px}
+.row span{color:var(--muted);font-size:14px}
+.row b{font-family:var(--num);font-size:18px;font-weight:700;text-align:right}
+.row b small{font-family:"Noto Sans TC",sans-serif;font-size:12px;font-weight:500;color:var(--muted);margin-left:2px}
 .note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
 details.card summary{list-style:none;cursor:pointer;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}
 details.card summary::-webkit-details-marker{display:none}
-details.card summary:after{content:"＋";color:var(--accent);font-size:18px}
+details.card summary:after{content:"＋";color:var(--ink);font-size:18px}
 details.card[open] summary:after{content:"－"}
 details.card[open] summary{margin-bottom:10px}
 .checks{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
 .checks label{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px;margin:0}
 .checks input{width:20px;height:20px;accent-color:var(--accent);appearance:auto;-webkit-appearance:checkbox}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.btn{border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;font-size:15px;background:var(--steel);color:#fff}
-.btn.sec{background:#fff;color:var(--steel);border:1.5px solid var(--steel)}
+.btn{border:0;border-radius:0;padding:14px;font:inherit;font-weight:700;font-size:15px;background:var(--ink);color:var(--navy)}
+.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.red,button[onclick^="addToList"]{background:var(--accent-btn);color:#fff}
 .btn:active{transform:scale(.98)}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(80px);background:#16202c;color:#fff;padding:10px 18px;border-radius:30px;font-size:14px;transition:.25s;opacity:0;z-index:20}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(80px);background:#0d2648;color:#fff;border:1.5px solid var(--line);padding:10px 18px;font-size:14px;transition:.25s;opacity:0;z-index:20}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
-.hist-item{border-bottom:1px solid var(--line);padding:9px 0;font-size:13px;white-space:pre-wrap;line-height:1.5}
+.hist-item{border-bottom:1px dashed var(--line);padding:9px 0;font-size:13px;white-space:pre-wrap;line-height:1.5}
 .hist-item:last-child{border-bottom:0}
-.hist-item .t{color:var(--muted);font-size:11px}
+.hist-item .t{color:var(--muted);font-size:11px;font-family:var(--num)}
 .empty{color:var(--muted);font-size:13px}
 .hidden{display:none}
 .linkbtn{border:0;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:700;padding:0}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;border:1.5px solid var(--line);background:#f8fafc;border-radius:20px;padding:6px 12px;font:inherit;font-size:13px;color:var(--muted);font-weight:700}
-.chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.tbl{border-radius:10px;overflow:hidden;border:1px solid var(--line)}
-.tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 10px;border-bottom:1px solid var(--line);background:#fff}
-.tr:nth-child(even){background:#f8fafc}
-.tr:last-child{border-bottom:0}
+.chips button{flex:none;border:1.5px solid var(--line);background:transparent;padding:6px 12px;font:inherit;font-size:13px;color:var(--muted);font-weight:700}
+.chips button.on{background:var(--ink);border-color:var(--ink);color:var(--navy)}
+.tbl{border-top:1.5px solid var(--line)}
+.tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 4px;border-bottom:1px dashed var(--line)}
 .tr .n{font-size:14px;font-weight:700}
-.tr .q{font-size:17px;font-weight:900;text-align:right;white-space:nowrap}
-.tr .q small{font-size:12px;font-weight:500;color:var(--muted);margin-left:2px}
+.tr .q{font-family:var(--num);font-size:17px;font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tr .q small{font-family:"Noto Sans TC",sans-serif;font-size:12px;font-weight:500;color:var(--muted);margin-left:2px}
 .tr .m{font-size:11.5px;color:var(--muted)}
 .tr .o{font-size:12px;color:var(--accent);font-weight:700;text-align:right;white-space:nowrap}
-.tr.lab .n{color:var(--steel);font-weight:500}
-.tr.sum{background:var(--steel)!important;color:#fff}
-.tr.sum .m,.tr.sum .q small{color:#c9d6e6}
-.li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.tr.lab .n{color:var(--muted);font-weight:500}
+.tr.sum{background:var(--ink)!important;color:var(--navy);padding-left:8px;padding-right:8px}
+.tr.sum .m,.tr.sum .q small{color:#4a6a95}
+.tr.sum .o{color:#d42a22}
+.li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .li b{font-size:13.5px}
-.li .x{border:0;background:#fad6c9;color:#b23a17;border-radius:8px;width:30px;height:30px;font-size:16px;flex:none}
-.subh{font-size:13px;font-weight:700;margin:14px 0 6px;color:var(--steel)}
-.modal{position:fixed;inset:0;background:rgba(20,24,28,.45);display:flex;align-items:flex-end;justify-content:center;z-index:30;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.li .x{border:1.5px solid var(--accent);background:transparent;color:var(--accent);width:30px;height:30px;font-size:16px;flex:none}
+.subh{font-size:13px;font-weight:700;margin:14px 0 6px;color:var(--ink)}
+.modal{position:fixed;inset:0;background:rgba(5,15,35,.6);display:flex;align-items:flex-end;justify-content:center;z-index:30;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
 .modal.hidden{display:none}
-.mbox{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:420px;text-align:center}
+.mbox{background:#173f74;border:1.5px solid var(--ink);padding:18px;width:100%;max-width:420px;text-align:center}
 input[type=text]{text-align:left}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1f3a5f">
+<meta name="theme-color" content="#173f74">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -115,6 +141,7 @@ input[type=text]{text-align:left}
       <p>輸入尺寸 → 面積、鋼筋、磁磚、混凝土、泥作工項用量</p>
     </div>
   </header>
+  <div class="tblock"><div>圖名 <b>數量計算</b></div><div>比例 <b>1 : 1</b></div><div>單位 <b>m</b></div></div>
 
   <div class="tabs">
     <button id="tabA" class="on" onclick="setMode('A')">面積<small>長 × 寬</small></button>
@@ -161,7 +188,7 @@ input[type=text]{text-align:left}
       <div class="note hidden" id="tileTip"></div>
       <div class="grid" style="margin-top:10px">
         <div><label>扣除開口 m²（門窗）</label><input id="wOpen" type="number" inputmode="decimal" placeholder="0"></div>
-        <div><label>施作數量</label><div class="stat" style="padding:8px 10px;border-radius:10px"><div class="v" style="font-size:20px"><span id="wAmt">0</span><span class="u" id="wAmtU">m²</span></div></div></div>
+        <div><label>施作數量</label><div class="stat" style="padding:8px 10px"><div class="v" style="font-size:20px"><span id="wAmt">0</span><span class="u" id="wAmtU">m²</span></div></div></div>
       </div>
       <div class="note" id="wNote"></div>
       <div class="tbl" id="wTable" style="margin-top:10px"></div>
@@ -302,7 +329,7 @@ input[type=text]{text-align:left}
   <div class="note" style="text-align:center;margin-top:14px">
     <button class="btn" id="installBtn" style="display:none;width:100%;margin-bottom:10px">📲 安裝到手機</button>
     <span id="installTip">Android：瀏覽器選單 →「安裝應用程式」／iPhone：Safari 分享鈕 →「加入主畫面」</span>
-    <div style="margin-top:6px;opacity:.7">版本 v43</div>
+    <div style="margin-top:6px;opacity:.7">版本 v44</div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
