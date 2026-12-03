@@ -154,6 +154,11 @@ input[type=text]{text-align:left}
       <div class="chips" id="wCats"></div>
       <select id="wMeth" style="margin-top:10px;display:none"></select>
       <select id="wItem" style="margin-top:10px"></select>
+      <div class="grid hidden" id="tileOpt" style="margin-top:10px">
+        <div><label>磚縫寬度</label><select id="tJ"></select></div>
+        <div><label>貼法</label><select id="tP"></select></div>
+      </div>
+      <div class="note hidden" id="tileTip"></div>
       <div class="grid" style="margin-top:10px">
         <div><label>扣除開口 m²（門窗）</label><input id="wOpen" type="number" inputmode="decimal" placeholder="0"></div>
         <div><label>施作數量</label><div class="stat" style="padding:8px 10px;border-radius:10px"><div class="v" style="font-size:20px"><span id="wAmt">0</span><span class="u" id="wAmtU">m²</span></div></div></div>
@@ -282,7 +287,7 @@ input[type=text]{text-align:left}
   <div class="note" style="text-align:center;margin-top:14px">
     <button class="btn" id="installBtn" style="display:none;width:100%;margin-bottom:10px">📲 安裝到手機</button>
     <span id="installTip">Android：瀏覽器選單 →「安裝應用程式」／iPhone：Safari 分享鈕 →「加入主畫面」</span>
-    <div style="margin-top:6px;opacity:.7">版本 v41</div>
+    <div style="margin-top:6px;opacity:.7">版本 v42</div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -388,7 +393,7 @@ function summary(){
 面積：${f(last.area)} m²（${f(last.area*0.3025)} 坪）`;
     if(wLast){s+=`
 
-【${wLast.it.t}】${num('wOpen')>0?'扣開口 '+f(num('wOpen'))+'m²，':''}施作 ${f(wLast.amt,2)} ${wLast.it.su==='才'?'才':'m²'}
+【${wLast.title}】${num('wOpen')>0?'扣開口 '+f(num('wOpen'))+'m²，':''}施作 ${f(wLast.amt,2)} ${wLast.it.su==='才'?'才':'m²'}
 `+wLast.ls.map(lineTxt).join('\n');}
   } else {
     s=`【體積計算】${d(last.L)} × ${d(last.W)} × ${d(last.H)}${last.N>1?' × '+last.N+'處':''}
@@ -436,14 +441,84 @@ function initW(){
   $('wCats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wCat=b.dataset.c;
     [...$('wCats').children].forEach(x=>x.classList.toggle('on',x===b));fillW();store('qc_witem',$('wItem').value);calc();});
   $('wItem').addEventListener('change',()=>{store('qc_witem',$('wItem').value);calc()});
+  $('tJ').addEventListener('change',()=>store('qc_tj',$('tJ').value));
+  $('tP').addEventListener('change',()=>store('qc_tp',$('tP').value));
   $('wMeth').addEventListener('change',()=>{wMeth=$('wMeth').value;fillW();store('qc_witem',$('wItem').value);calc()});
   fillW(si);renderList();
 }
 // 叫料數：用量資料只到小數 5 位，44.00006 塊不該進位成 45，所以容許一點尾差；有用到就至少叫 1
 function orderQty(q,u){return ROUNDU.includes(u)?(q>0?Math.max(1,ceilQ(q,0.005)):0):null}
-function wLines(it,m2){
-  const amt=it.su==='才'?m2*10.89:m2;
-  return {amt,ls:it.L.map(([n,u,q,note])=>{const tq=q*amt;return {n,u,tq,note,r:orderQty(tq,u)}})};
+/* ===== 貼磚：磚縫寬度、貼法（影響磁磚片數、損耗、填縫劑） ===== */
+const TJ=['0','1','1.5','2','3','5','8','10']; // mm
+const TP={std:['正貼（對縫）','正貼',0],h:['橫向（長邊橫）','橫向',0],v:['直向（長邊直）','直向',0],
+  half:['交丁 1/2','交丁1/2',3],third:['交丁 1/3','交丁1/3',3],quarter:['交丁 1/4','交丁1/4',2],
+  diag:['斜貼 45°','斜貼',8],herr:['人字貼','人字貼',10]};
+const TI=new Map();
+function tileInfo(it){ // 找出工項裡的磁磚那一行（塊／支、有 長×寬）
+  if(TI.has(it))return TI.get(it);
+  let ti=null;
+  if(it.c!=='樓梯'){
+    const k=it.L.findIndex(l=>/^(塊|支)$/.test(l[1])&&/\d×\d/.test(l[0])&&!/紅磚|白磚/.test(l[0]));
+    if(k>=0){
+      const m=it.L[k][0].match(/(\d+(?:\.\d+)?)×(\d+(?:\.\d+)?)/),a=+m[1],b=+m[2];
+      const lo=((it.L[k][3]||'').match(/含損耗\s*(\d+(?:\.\d+)?)%/)||[])[1];
+      const gm=it.L.map(l=>(l[3]||'').match(/縫寬(\d+(?:\.\d+)?)mm/)).find(Boolean);
+      const sq=Math.abs(a-b)<1e-9,r=Math.max(a,b)/Math.min(a,b);
+      ti={k,a,b,loss:lo!=null?+lo:5,g0:gm?+gm[1]:(Math.max(a,b)>=60?2:3),sq,
+        pats:sq?['std','half','third','quarter','diag']:['h','v','half','third','quarter','diag',...(r>=2?['herr']:[])]};
+    }
+  }
+  TI.set(it,ti);return ti;
+}
+function tileCalc(it,o){
+  const ti=tileInfo(it);if(!ti)return null;
+  const j=o&&o.j!=null&&o.j!=='d'&&TJ.includes(String(o.j))?String(o.j):'d';
+  const g=j==='d'?ti.g0:+j;
+  const p=o&&ti.pats.includes(o.p)?o.p:ti.pats[0];
+  const add=TP[p][2],loss=ti.loss+add;
+  const per=10000/((ti.a+g/10)*(ti.b+g/10)); // 每 m² 理論片數（磚＋縫）
+  return {ti,j,g,p,add,loss,per,qty:per*(1+loss/100),lab:`${g?'縫'+g+'mm':'無縫'}・${TP[p][1]}`};
+}
+function itemTitle(it,o){const tc=tileCalc(it,o);return it.t+(tc?'（'+tc.lab+'）':'')}
+function wLines(it,m2,o){
+  const amt=it.su==='才'?m2*10.89:m2,tc=tileCalc(it,o);
+  return {amt,ls:it.L.map(([n,u,q,note],idx)=>{
+    if(tc){
+      if(idx===tc.ti.k){q=tc.qty;
+        note=`含損耗 ${tc.loss}%（基本 ${tc.ti.loss}%${tc.add?'＋'+TP[tc.p][1]+' '+tc.add+'%':''}）；每m²理論 ${f(tc.per,2)} 片（磚 ${tc.ti.a}×${tc.ti.b}cm＋縫 ${tc.g}mm）`;}
+      else if(/填縫|勾縫/.test(n)&&u==='包'){
+        if(!tc.g){q=0;note='無縫（密貼）不需填縫；實際若留約 1mm 細縫，請改選 1mm'}
+        else if(tc.g!==tc.ti.g0){q=q*tc.g/tc.ti.g0;if(/最少1包\/12坪/.test(note||''))q=Math.max(q,1/(12*3.30579));note=`依縫寬 ${tc.g}mm 換算（原表以 ${tc.ti.g0}mm 計，用量與縫寬成正比）`+(note?'；原備註：'+note:'')}
+      }
+    }
+    const tq=q*amt;return {n,u,tq,note,r:orderQty(tq,u)}})};
+}
+function tileOpts(){return {j:$('tJ').value||'d',p:$('tP').value}}
+let tileKey='';
+function syncTile(it){ // 依目前工項顯示／重建 縫寬、貼法 下拉
+  const ti=tileInfo(it);
+  $('tileOpt').classList.toggle('hidden',!ti);
+  if(!ti){$('tileTip').classList.add('hidden');return null}
+  const key=ti.a+'×'+ti.b+'|'+ti.g0;
+  if(key!==tileKey){tileKey=key;
+    const jv=$('tJ').value||load('qc_tj')||'d',pv=$('tP').value||load('qc_tp')||'';
+    $('tJ').innerHTML=`<option value="d">標準 ${ti.g0} mm（預設）</option>`+TJ.map(v=>`<option value="${v}">${v==='0'?'無縫（密貼）':v+' mm'}</option>`).join('');
+    $('tJ').value=['d',...TJ].includes(jv)?jv:'d';
+    $('tP').innerHTML=ti.pats.map(p=>`<option value="${p}">${TP[p][0]}${TP[p][2]?'（+'+TP[p][2]+'%）':''}</option>`).join('');
+    // 方磚的「正貼」和長條磚的「橫向」互相對應
+    const map=ti.sq?{h:'std',v:'std',herr:'std'}:{std:'h'};
+    const pp=ti.pats.includes(pv)?pv:(map[pv]&&ti.pats.includes(map[pv])?map[pv]:ti.pats[0]);
+    $('tP').value=pp;
+  }
+  const tc=tileCalc(it,tileOpts());
+  const tips=[`損耗 ${tc.loss}%＝基本 ${tc.ti.loss}%（依磚大小、工法）${tc.add?'＋'+TP[tc.p][1]+' '+tc.add+'%':''}`];
+  if(!tc.g)tips.push('無縫（密貼）：片數不扣縫，填縫劑不計。');
+  if(tc.p==='half'&&Math.max(ti.a,ti.b)>=60)tips.push('⚠ 長邊 60cm 以上的磚，交丁 1/2 容易有高低差（磚面微翹），業界多改用交丁 1/3。');
+  if(tc.p==='diag')tips.push('斜貼四周都要斜切，碎料多。');
+  if(tc.p==='herr')tips.push('人字貼兩端都要切角，收邊碎料最多。');
+  if(!ti.sq&&(tc.p==='h'||tc.p==='v'))tips.push('橫向、直向都是正貼（對縫），只差擺放方向，片數和損耗相同。');
+  $('tileTip').textContent=tips.join('　');$('tileTip').classList.remove('hidden');
+  return tileOpts();
 }
 function qf(v,u){const hide=ROUNDU.includes(u)&&Number.isInteger(+v.toFixed(1)); // 44.04 若顯示成 44、叫料卻是 45 會像算錯
   return f(v,/M3/i.test(u)?3:(v<10||hide?2:1))}
@@ -454,22 +529,23 @@ function calcW(m2raw){
   const isWall=/壁磚|外牆|內牆|隔間|油漆/.test(it.c)&&!/平頂/.test(it.t);
   $('Wlab').textContent=isWall?'高（m）':'寬（m）';
   const m2=Math.max(0,m2raw-num('wOpen'));
-  const {amt,ls}=wLines(it,m2);
+  const to=syncTile(it);
+  const {amt,ls}=wLines(it,m2,to);
   $('wAmt').textContent=f(amt,2);$('wAmtU').textContent=it.su==='才'?'才':'m²';
   $('wNote').textContent=(it.su==='才'?`= ${f(m2)} m²（1 m² ≈ 10.89 才）　`:'')+(it.n||'');
   $('wTable').innerHTML=ls.map(rowHTML).join('');
-  wLast={it,i:+$('wItem').value,amt,m2,ls};
+  wLast={it,i:+$('wItem').value,amt,m2,ls,to,title:itemTitle(it,to)};
 }
 function addToList(){
   if(!wLast||wLast.m2<=0){toast('請先輸入長、寬/高');return}
   const u=unit==='cm'?100:1;
-  wList.push({i:wLast.i,m2:wLast.m2,d:`${last.useM2?f(num('M2'))+'m²':f(last.L*u,2)+'×'+f(last.W*u,2)+unit}${last.N>1?' ×'+last.N+'處':''}${num('wOpen')>0?' −'+f(num('wOpen'))+'m²':''}`});
+  wList.push({i:wLast.i,m2:wLast.m2,...(wLast.to?{j:wLast.to.j,p:wLast.to.p}:{}),d:`${last.useM2?f(num('M2'))+'m²':f(last.L*u,2)+'×'+f(last.W*u,2)+unit}${last.N>1?' ×'+last.N+'處':''}${num('wOpen')>0?' −'+f(num('wOpen'))+'m²':''}`});
   store('qc_wlist2',JSON.stringify(wList));renderList();$('listCard').open=true;toast('已加入清單');
 }
 function delList(k){wList.splice(k,1);store('qc_wlist2',JSON.stringify(wList));renderList()}
 function aggList(){
   const m=new Map();
-  wList.forEach(e=>{const it=WI[e.i];if(!it)return;wLines(it,e.m2).ls.forEach(l=>{
+  wList.forEach(e=>{const it=WI[e.i];if(!it)return;wLines(it,e.m2,e).ls.forEach(l=>{
     const key=l.n+'|'+l.u;const o=m.get(key)||{n:l.n,u:l.u,tq:0};o.tq+=l.tq;m.set(key,o)})});
   return [...m.values()].map(o=>({...o,r:orderQty(o.tq,o.u)}));
 }
@@ -477,13 +553,13 @@ function renderList(){
   $('listCount').textContent=wList.length?wList.length+' 項':'';
   if(!wList.length){$('listBody').innerHTML='<div class="empty">把多個工項加入清單，可合併算出總用量（例如：浴室＝內牆打底＋壁磚＋地磚）。</div>';return}
   $('listBody').innerHTML=wList.map((e,k)=>{const it=WI[e.i];const a=it.su==='才'?e.m2*10.89:e.m2;
-    return `<div class="li"><div><b>${it.t}</b><br><span style="color:var(--muted)">${e.d}＝${f(a,2)} ${it.su==='才'?'才':'m²'}</span></div><button class="x" onclick="delList(${k})">✕</button></div>`}).join('')
+    return `<div class="li"><div><b>${itemTitle(it,e)}</b><br><span style="color:var(--muted)">${e.d}＝${f(a,2)} ${it.su==='才'?'才':'m²'}</span></div><button class="x" onclick="delList(${k})">✕</button></div>`}).join('')
    +`<div class="subh">合併總用量</div><div class="tbl">`+aggList().map(l=>rowHTML(l)).join('')+`</div>
    <div class="actions"><button class="btn" onclick="copyList()">複製清單</button><button class="btn sec" onclick="wList=[];store('qc_wlist2','[]');renderList()">清空清單</button></div>`;
 }
 function lineTxt(l){return `・${l.n}：${qf(l.tq,l.u)} ${l.u}${l.r!==null?'（叫料 '+l.r+'）':''}`}
 async function copyList(){
-  const s='【工項清單】\n'+wList.map(e=>{const it=WI[e.i];return `・${it.t}：${e.d}＝${f(it.su==='才'?e.m2*10.89:e.m2,2)} ${it.su==='才'?'才':'m²'}`}).join('\n')
+  const s='【工項清單】\n'+wList.map(e=>{const it=WI[e.i];return `・${itemTitle(it,e)}：${e.d}＝${f(it.su==='才'?e.m2*10.89:e.m2,2)} ${it.su==='才'?'才':'m²'}`}).join('\n')
    +'\n\n【合併總用量】\n'+aggList().map(lineTxt).join('\n');
   await copyText(s,'已複製清單');
 }
@@ -518,13 +594,13 @@ function reportData(){
   if(mode==='A'){
     if(wList.length){
       secs.push({h:'工項清單',cols:['工項','尺寸','施作數量','單位'],w:[.44,.32,.14,.10],num:[0,0,1,0],
-        rows:wList.map(e=>{const it=WI[e.i];return [it.t,e.d,f(it.su==='才'?e.m2*10.89:e.m2,2),it.su==='才'?'才':'m²']})});
+        rows:wList.map(e=>{const it=WI[e.i];return [itemTitle(it,e),e.d,f(it.su==='才'?e.m2*10.89:e.m2,2),it.su==='才'?'才':'m²']})});
       secs.push({h:'合併總用量',cols:['材料','用量','單位','叫料'],w:[.46,.2,.14,.2],num:[0,1,0,1],
         rows:aggList().map(l=>[l.n,qf(l.tq,l.u),l.u,l.r!==null?f(l.r,0):''])});
     } else if(wLast&&last.area>0){
       const dim=last.useM2?f(num('M2'))+' m²':f(last.L,2)+'m × '+f(last.W,2)+'m';
       const op=num('wOpen')>0?`，扣開口 ${f(num('wOpen'))} m²`:'';
-      secs.push({h:wLast.it.t,sub:`尺寸：${dim}${last.N>1?' × '+last.N+'處':''}${op}　施作數量：${f(wLast.amt,2)} ${wLast.it.su==='才'?'才':'m²'}`,
+      secs.push({h:wLast.title,sub:`尺寸：${dim}${last.N>1?' × '+last.N+'處':''}${op}　施作數量：${f(wLast.amt,2)} ${wLast.it.su==='才'?'才':'m²'}`,
         cols:['材料','用量','單位','叫料'],w:[.46,.2,.14,.2],num:[0,1,0,1],
         rows:wLast.ls.map(l=>[l.n,qf(l.tq,l.u),l.u,l.r!==null?f(l.r,0):''])});
     }
