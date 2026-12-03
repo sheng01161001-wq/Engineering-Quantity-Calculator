@@ -329,7 +329,7 @@ input[type=text]{text-align:left}
   <div class="note" style="text-align:center;margin-top:14px">
     <button class="btn" id="installBtn" style="display:none;width:100%;margin-bottom:10px">📲 安裝到手機</button>
     <span id="installTip">Android：瀏覽器選單 →「安裝應用程式」／iPhone：Safari 分享鈕 →「加入主畫面」</span>
-    <div style="margin-top:6px;opacity:.7">版本 v44</div>
+    <div style="margin-top:6px;opacity:.7">版本 v45</div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -593,11 +593,22 @@ function addToList(){
   store('qc_wlist2',JSON.stringify(wList));renderList();$('listCard').open=true;toast('已加入清單');
 }
 function delList(k){wList.splice(k,1);store('qc_wlist2',JSON.stringify(wList));renderList()}
+// 報表用的短備註：填縫劑／勾縫劑二選一、磁磚含損耗 %
+function remark(l,ls){
+  const g=/填縫/.test(l.n),k=/勾縫/.test(l.n);
+  if(g||k){
+    if(/^無縫/.test(l.note||''))return '無縫，不需填縫';
+    const other=ls.some(x=>x!==l&&x.tq>0&&(g?/勾縫/:/填縫/).test(x.n));
+    return other?(g?'與勾縫劑二選一叫料':'與填縫劑二選一叫料'):'';
+  }
+  const m=(l.note||'').match(/含損耗\s*\d+(?:\.\d+)?%/);return m?m[0].replace(/\s+/,' '):'';
+}
 function aggList(){
   const m=new Map();
-  wList.forEach(e=>{const it=WI[e.i];if(!it)return;wLines(it,e.m2,e).ls.forEach(l=>{
-    const key=l.n+'|'+l.u;const o=m.get(key)||{n:l.n,u:l.u,tq:0};o.tq+=l.tq;m.set(key,o)})});
-  return [...m.values()].map(o=>({...o,r:orderQty(o.tq,o.u)}));
+  wList.forEach(e=>{const it=WI[e.i];if(!it)return;const ls=wLines(it,e.m2,e).ls;ls.forEach(l=>{
+    const key=l.n+'|'+l.u;const o=m.get(key)||{n:l.n,u:l.u,tq:0,rk:[]};o.tq+=l.tq;
+    const r=remark(l,ls);if(r&&!o.rk.includes(r))o.rk.push(r);m.set(key,o)})});
+  return [...m.values()].map(({rk,...o})=>({...o,note:rk.filter(r=>!(o.tq>0&&/^無縫/.test(r))).join('；'),r:orderQty(o.tq,o.u)}));
 }
 function renderList(){
   $('listCount').textContent=wList.length?wList.length+' 項':'';
@@ -645,14 +656,14 @@ function reportData(){
     if(wList.length){
       secs.push({h:'工項清單',cols:['工項','尺寸','施作數量','單位'],w:[.44,.32,.14,.10],num:[0,0,1,0],
         rows:wList.map(e=>{const it=WI[e.i];return [itemTitle(it,e),e.d,f(it.su==='才'?e.m2*10.89:e.m2,2),it.su==='才'?'才':'m²']})});
-      secs.push({h:'合併總用量',cols:['材料','用量','單位','叫料'],w:[.46,.2,.14,.2],num:[0,1,0,1],
-        rows:aggList().map(l=>[l.n,qf(l.tq,l.u),l.u,l.r!==null?f(l.r,0):''])});
+      secs.push({h:'合併總用量',cols:['材料','用量','單位','叫料','備註'],w:[.32,.14,.09,.13,.32],num:[0,1,0,1,0],
+        rows:aggList().map(l=>[l.n,qf(l.tq,l.u),l.u,l.r!==null?f(l.r,0):'',l.note])});
     } else if(wLast&&last.area>0){
       const dim=last.useM2?f(num('M2'))+' m²':f(last.L,2)+'m × '+f(last.W,2)+'m';
       const op=num('wOpen')>0?`，扣開口 ${f(num('wOpen'))} m²`:'';
       secs.push({h:wLast.title,sub:`尺寸：${dim}${last.N>1?' × '+last.N+'處':''}${op}　施作數量：${f(wLast.amt,2)} ${wLast.it.su==='才'?'才':'m²'}`,
-        cols:['材料','用量','單位','叫料'],w:[.46,.2,.14,.2],num:[0,1,0,1],
-        rows:wLast.ls.map(l=>[l.n,qf(l.tq,l.u),l.u,l.r!==null?f(l.r,0):''])});
+        cols:['材料','用量','單位','叫料','備註'],w:[.32,.14,.09,.13,.32],num:[0,1,0,1,0],
+        rows:wLast.ls.map(l=>[l.n,qf(l.tq,l.u),l.u,l.r!==null?f(l.r,0):'',remark(l,wLast.ls)])});
     }
     if($('rebarCard').open&&last.area>0){
       const t=id=>$(id).textContent;
@@ -785,7 +796,7 @@ function buildXLSX(R){
     {name:'xl/workbook.xml',data:X+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="工程數量" sheetId="1" r:id="rId1"/></sheets></workbook>'},
     {name:'xl/_rels/workbook.xml.rels',data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
     {name:'xl/styles.xml',data:X+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.###"/></numFmts><fonts count="4"><font><sz val="11"/><name val="Microsoft JhengHei"/></font><font><b/><sz val="12"/><color rgb="FF2F4858"/><name val="Microsoft JhengHei"/></font><font><b/><sz val="15"/><name val="Microsoft JhengHei"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Microsoft JhengHei"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2F4858"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf/><xf fontId="1" applyFont="1"/><xf fontId="2" applyFont="1"/><xf fontId="3" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="164" applyNumberFormat="1"/></cellXfs></styleSheet>'},
-    {name:'xl/worksheets/sheet1.xml',data:X+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="40" customWidth="1"/><col min="2" max="2" width="24" customWidth="1"/><col min="3" max="3" width="12" customWidth="1"/><col min="4" max="4" width="30" customWidth="1"/></cols><sheetData>'+sd+'</sheetData></worksheet>'},
+    {name:'xl/worksheets/sheet1.xml',data:X+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="40" customWidth="1"/><col min="2" max="2" width="24" customWidth="1"/><col min="3" max="3" width="12" customWidth="1"/><col min="4" max="4" width="30" customWidth="1"/><col min="5" max="5" width="44" customWidth="1"/></cols><sheetData>'+sd+'</sheetData></worksheet>'},
   ]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 
