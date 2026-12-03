@@ -28,7 +28,7 @@ body{min-height:100vh;background-color:#173f74;
 a{color:var(--ink)}
 .wrap{max-width:560px;margin:0 auto;padding:12px 14px}
 header{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line)}
-.logo{height:52px;width:auto;flex:none;display:block}
+.logo{height:52px;width:auto;flex:none;display:block;border-radius:7px}
 header h1{font-size:20px;margin:0;font-weight:900;letter-spacing:2px}
 header p{margin:2px 0 0;font-size:12px;color:var(--muted)}
 .tblock{display:grid;grid-template-columns:1fr 1fr 1fr;border:1.5px solid var(--line);border-top:0;font-family:var(--num);font-size:10.5px;color:var(--muted)}
@@ -75,7 +75,7 @@ input:focus,select:focus{outline:none;border-color:var(--ink);background-color:r
 .row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--line);gap:8px}
 .row:last-child{border-bottom:0}
 .row span{color:var(--muted);font-size:14px}
-.row b{font-family:var(--num);font-size:18px;font-weight:700;text-align:right}
+.row b{color:var(--accent);font-family:var(--num);font-size:18px;font-weight:700;text-align:right}
 .row b small{font-family:"Noto Sans TC",sans-serif;font-size:12px;font-weight:500;color:var(--muted);margin-left:2px}
 .note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
 details.card summary{list-style:none;cursor:pointer;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}
@@ -106,14 +106,12 @@ details.card[open] summary{margin-bottom:10px}
 .tbl{border-top:1.5px solid var(--line)}
 .tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 4px;border-bottom:1px dashed var(--line)}
 .tr .n{font-size:14px;font-weight:700}
-.tr .q{font-family:var(--num);font-size:17px;font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tr .q{color:var(--accent);font-family:var(--num);font-size:17px;font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tr .q small{font-family:"Noto Sans TC",sans-serif;font-size:12px;font-weight:500;color:var(--muted);margin-left:2px}
-.tr .m{font-size:11.5px;color:var(--muted)}
-.tr .o{font-size:12px;color:var(--accent);font-weight:700;text-align:right;white-space:nowrap}
+.tr .m{font-size:11.5px;color:var(--muted);white-space:pre-line}
 .tr.lab .n{color:var(--muted);font-weight:500}
 .tr.sum{background:var(--ink)!important;color:var(--navy);padding-left:8px;padding-right:8px}
 .tr.sum .m,.tr.sum .q small{color:#4a6a95}
-.tr.sum .o{color:#d42a22}
 .li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .li b{font-size:13.5px}
 .li .x{border:1.5px solid var(--accent);background:transparent;color:var(--accent);width:30px;height:30px;font-size:16px;flex:none}
@@ -123,10 +121,11 @@ details.card[open] summary{margin-bottom:10px}
 .mbox{background:#173f74;border:1.5px solid var(--ink);padding:18px;width:100%;max-width:420px;text-align:center}
 input[type=text]{text-align:left}
 </style>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=47">
 <meta name="theme-color" content="#173f74">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=47">
+<link rel="shortcut icon" href="favicon.ico?v=47">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=47">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="工程數量計算">
@@ -135,7 +134,7 @@ input[type=text]{text-align:left}
 <body>
 <div class="wrap">
   <header>
-    <img class="logo" src="logo.png" alt="工程數量計算機">
+    <img class="logo" src="logo.png?v=47" alt="工程數量計算機">
     <div>
       <h1>工程數量計算機</h1>
       <p>輸入尺寸 → 面積、鋼筋、磁磚、混凝土、泥作工項用量</p>
@@ -192,7 +191,7 @@ input[type=text]{text-align:left}
       </div>
       <div class="note" id="wNote"></div>
       <div class="tbl" id="wTable" style="margin-top:10px"></div>
-      <div class="note">「叫料」為整包、整塊進位後的數量；損耗已含在用量中。</div>
+      <div class="note">紅字為計算出的用量，損耗已含在用量中。</div>
       <button class="btn" style="width:100%;margin-top:12px" onclick="addToList()">＋ 加入清單（合併計算）</button>
     </div>
     <details class="card" id="listCard">
@@ -329,7 +328,7 @@ input[type=text]{text-align:left}
   <div class="note" style="text-align:center;margin-top:14px">
     <button class="btn" id="installBtn" style="display:none;width:100%;margin-bottom:10px">📲 安裝到手機</button>
     <span id="installTip">Android：瀏覽器選單 →「安裝應用程式」／iPhone：Safari 分享鈕 →「加入主畫面」</span>
-    <div style="margin-top:6px;opacity:.7">版本 v46</div>
+    <div style="margin-top:6px;opacity:.7">版本 v47</div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -373,7 +372,7 @@ function setMode(m){
   $('inSeg').classList.toggle('hidden',m!=='A');applyIn();
 
   $('dimGrid').classList.toggle('g3',false);
-  store('qc_mode',m);calc();
+  calc();
 }
 
 function applyIn(){
@@ -573,7 +572,7 @@ function syncTile(it){ // 依目前工項顯示／重建 縫寬、貼法 下拉
 function qf(v,u){const hide=ROUNDU.includes(u)&&Number.isInteger(+v.toFixed(1)); // 44.04 若顯示成 44、叫料卻是 45 會像算錯
   return f(v,/M3/i.test(u)?3:(v<10||hide?2:1))}
 function rowHTML(l){return `<div class="tr"><div class="n">${l.n}</div><div class="q">${qf(l.tq,l.u)}<small>${l.u}</small></div>
-  <div class="m">${l.note||''}</div><div class="o">${l.r!==null?'叫料 '+f(l.r,0)+' '+l.u:''}</div></div>`}
+  <div class="m">${l.note||''}</div></div>`}
 function calcW(m2raw){
   const it=WI[+$('wItem').value];if(!it)return;
   const isWall=/壁磚|外牆|內牆|隔間|油漆/.test(it.c)&&!/平頂/.test(it.t);
@@ -603,12 +602,21 @@ function remark(l,ls){
   }
   const m=(l.note||'').match(/含損耗\s*\d+(?:\.\d+)?%/);return m?m[0].replace(/\s+/,' '):'';
 }
+// 報表、清單用的完整備註：原表備註全部列出，再補上「二選一叫料」這類提醒
+function fullNote(l,ls){
+  const r=remark(l,ls),n=(l.note||'').trim();
+  if(!r||/^含損耗|^無縫/.test(r)||/擇一|二選一/.test(n))return n||r; // 原備註已經寫了就不重複
+  return n?r+'；'+n:r;
+}
 function aggList(){
   const m=new Map();
   wList.forEach(e=>{const it=WI[e.i];if(!it)return;const ls=wLines(it,e.m2,e).ls;ls.forEach(l=>{
     const key=l.n+'|'+l.u;const o=m.get(key)||{n:l.n,u:l.u,tq:0,rk:[]};o.tq+=l.tq;
-    const r=remark(l,ls);if(r&&!o.rk.includes(r))o.rk.push(r);m.set(key,o)})});
-  return [...m.values()].map(({rk,...o})=>({...o,note:rk.filter(r=>!(o.tq>0&&/^無縫/.test(r))).join('；'),r:orderQty(o.tq,o.u)}));
+    const r=fullNote(l,ls);if(r&&!(o.tq>0&&/^無縫/.test(r))){const t=itemTitle(it,e),x=o.rk.find(z=>z.r===r);if(x){if(!x.t.includes(t))x.t.push(t)}else o.rk.push({r,t:[t]})}
+    m.set(key,o)})});
+  // 同一種材料來自不同工項、備註又不一樣時，每段備註前面標出是哪個工項
+  return [...m.values()].map(({rk,...o})=>{const ok=rk.filter(z=>!(o.tq>0&&/^無縫/.test(z.r)));
+    return {...o,note:ok.length>1?ok.map(z=>'【'+z.t.join('、')+'】'+z.r).join('\n'):(ok[0]?ok[0].r:''),r:orderQty(o.tq,o.u)}});
 }
 function renderList(){
   $('listCount').textContent=wList.length?wList.length+' 項':'';
@@ -618,7 +626,7 @@ function renderList(){
    +`<div class="subh">合併總用量</div><div class="tbl">`+aggList().map(l=>rowHTML(l)).join('')+`</div>
    <div class="actions"><button class="btn" onclick="copyList()">複製清單</button><button class="btn sec" onclick="wList=[];store('qc_wlist2','[]');renderList()">清空清單</button></div>`;
 }
-function lineTxt(l){return `・${l.n}：${qf(l.tq,l.u)} ${l.u}${l.r!==null?'（叫料 '+l.r+'）':''}`}
+function lineTxt(l){return `・${l.n}：${qf(l.tq,l.u)} ${l.u}`}
 async function copyList(){
   const s='【工項清單】\n'+wList.map(e=>{const it=WI[e.i];return `・${itemTitle(it,e)}：${e.d}＝${f(it.su==='才'?e.m2*10.89:e.m2,2)} ${it.su==='才'?'才':'m²'}`}).join('\n')
    +'\n\n【合併總用量】\n'+aggList().map(lineTxt).join('\n');
@@ -648,33 +656,33 @@ document.querySelectorAll('input,select').forEach(el=>{el.addEventListener('inpu
 
 renderHist();
 initW();
-setMode(load('qc_mode')==='V'?'V':'A');
+setMode('A'); // 開程式一律顯示面積頁
 /* ===== 匯出 PDF / Excel（不需外部套件，離線可用） ===== */
 function reportData(){
   const secs=[];
   if(mode==='A'){
     if(wList.length){
-      secs.push({h:'工項清單',cols:['工項','尺寸','施作數量','單位'],w:[.44,.32,.14,.10],num:[0,0,1,0],
+      secs.push({h:'工項清單',cols:['工項','尺寸','施作數量','單位'],w:[.44,.32,.14,.10],num:[0,0,1,0],q:2,
         rows:wList.map(e=>{const it=WI[e.i];return [itemTitle(it,e),e.d,f(it.su==='才'?e.m2*10.89:e.m2,2),it.su==='才'?'才':'m²']})});
-      secs.push({h:'合併總用量',cols:['材料','用量','單位','叫料','備註'],w:[.32,.14,.09,.13,.32],num:[0,1,0,1,0],
-        rows:aggList().map(l=>[l.n,qf(l.tq,l.u),l.u,l.r!==null?f(l.r,0):'',l.note])});
+      secs.push({h:'合併總用量',cols:['材料','用量','單位','備註'],w:[.27,.14,.08,.51],num:[0,1,0,0],q:1,
+        rows:aggList().map(l=>[l.n,qf(l.tq,l.u),l.u,l.note])});
     } else if(wLast&&last.area>0){
       const dim=last.useM2?f(num('M2'))+' m²':f(last.L,2)+'m × '+f(last.W,2)+'m';
       const op=num('wOpen')>0?`，扣開口 ${f(num('wOpen'))} m²`:'';
       secs.push({h:wLast.title,sub:`尺寸：${dim}${last.N>1?' × '+last.N+'處':''}${op}　施作數量：${f(wLast.amt,2)} ${wLast.it.su==='才'?'才':'m²'}`,
-        cols:['材料','用量','單位','叫料','備註'],w:[.32,.14,.09,.13,.32],num:[0,1,0,1,0],
-        rows:wLast.ls.map(l=>[l.n,qf(l.tq,l.u),l.u,l.r!==null?f(l.r,0):'',remark(l,wLast.ls)])});
+        cols:['材料','用量','單位','備註'],w:[.27,.14,.08,.51],num:[0,1,0,0],q:1,
+        rows:wLast.ls.map(l=>[l.n,qf(l.tq,l.u),l.u,fullNote(l,wLast.ls)])});
     }
     if($('rebarCard').open&&last.area>0){
       const t=id=>$(id).textContent;
       secs.push({h:'鋼筋用量（網狀配筋）',sub:`${rb.selectedOptions[0].textContent.split('　')[0]}　@${$('rSp').value}cm　${$('rLayer').value==='2'?'雙層':'單層'}　搭接＋損耗 ${$('rLap').value}%　面積 ${f(last.area)} m²`,
-        cols:['項目','數量','單位',''],w:[.46,.2,.14,.2],num:[0,1,0,0],
+        cols:['項目','數量','單位',''],w:[.46,.2,.14,.2],num:[0,1,0,0],q:1,
         rows:[['鋼筋根數（雙向）',t('oBars').replace('根',''),'根',''],['總長度',t('oRLen').replace('m',''),'m',''],
           ['總重量',t('oRKg').replace('kg',''),'kg',''],['約合',t('oRTon').replace('噸',''),'噸',''],['換算 12m 定尺',t('oR12').replace('支',''),'支','']]});
     }
   } else if(last.vol>0){
     secs.push({h:'體積',sub:`尺寸：${f(last.L,2)}m × ${f(last.W,2)}m × ${f(last.H,2)}m${last.N>1?' × '+last.N+'處':''}`,
-      cols:['項目','數量','單位','備註'],w:[.4,.2,.12,.28],num:[0,1,0,0],
+      cols:['項目','數量','單位','備註'],w:[.4,.2,.12,.28],num:[0,1,0,0],q:1,
       rows:[['體積',f(last.vol,3),'m³',''],
         ['混凝土（含損耗）',f(last.con,2),'m³',`損耗 ${$('cLoss').value}%`],
         ['混凝土叫料',f(last.order,1),'m³',`${last.ctr} 車（每車 ${$('cTruck').value} m³）`],
@@ -691,50 +699,85 @@ function reportData(){
 }
 function expName(R,ext){return (R.proj?R.proj.replace(/[\\/:*?"<>|\s]+/g,'_')+'_':'')+'工程數量_'+R.stamp+'.'+ext}
 
+/* ---- 報表樣式（PDF、Excel 共用）：用量一律紅字 ---- */
+const RT={
+  blue:{n:'A 藍曬圖',band:'#173f74',bandTx:'#ffffff',sub:'#c9d8ec',acc:'#e5322b',head:'#173f74',headTx:'#ffffff',sec:'#173f74',zebra:'#eef3f9',line:'#c5d3e4',grid:0,logo:0,
+    xl:{band:'FF173F74',bandTx:'FFFFFFFF',head:'FF173F74',headTx:'FFFFFFFF',sec:'FF173F74',border:'FFC5D3E4'}},
+  gold:{n:'B 黑金',band:'#15110a',bandTx:'#ecc96a',sub:'#bfae86',acc:'#c9a24a',head:'#2a2214',headTx:'#f0d68a',sec:'#5a4310',zebra:'#faf6ec',line:'#e2d5b2',grid:0,logo:1,
+    xl:{band:'FF15110A',bandTx:'FFECC96A',head:'FF2A2214',headTx:'FFF0D68A',sec:'FF5A4310',border:'FFE2D5B2'}},
+  form:{n:'C 工程表單',band:null,bandTx:'#000000',sub:'#333333',acc:'#000000',head:'#e6e6e6',headTx:'#000000',sec:'#000000',zebra:null,line:'#000000',grid:1,logo:0,
+    xl:{band:null,bandTx:'FF000000',head:'FFE6E6E6',headTx:'FF000000',sec:'FF000000',border:'FF000000'}}
+};
+const QTY='#d42a22';
+let RTK='blue'; // 目前使用的報表樣式
 /* ---- PDF：畫在畫布上，再包成 PDF ---- */
 const PW=595.28,PH=841.89,PM=40,PS=2.5,FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",sans-serif';
-function layoutPDF(R){
+function layoutPDF(R,T){
   const cv=document.createElement('canvas').getContext('2d');
   const font=(s,b)=>`${b?700:400} ${s}px ${FONT}`;
-  const wrap=(str,maxW,s,b)=>{cv.font=font(s,b);const out=[];let cur='';for(const ch of String(str)){if(cv.measureText(cur+ch).width>maxW&&cur){out.push(cur);cur=ch}else cur+=ch}out.push(cur);return out};
+  const wrap=(str,maxW,s,b)=>{cv.font=font(s,b);const out=[];for(const para of String(str).split('\n')){let cur='';for(const ch of para){if(cv.measureText(cur+ch).width>maxW&&cur){out.push(cur);cur=ch}else cur+=ch}out.push(cur)}return out};
   const pages=[];let ops,y;const CW=PW-PM*2,BOT=PH-PM-18;
   const newPage=()=>{ops=[];pages.push(ops);y=PM};
   newPage();
-  ops.push({t:'rect',x:PM,y,w:CW,h:3,c:'#e4572e'});y+=14;
-  ops.push({t:'text',x:PM,y:y+18,s:19,b:1,c:'#16202c',str:R.title+'　數量報表'});y+=30;
-  if(R.proj){ops.push({t:'text',x:PM,y:y+12,s:11.5,c:'#16202c',str:'工程名稱：'+R.proj});y+=18}
-  ops.push({t:'text',x:PM,y:y+11,s:10,c:'#627080',str:'匯出時間：'+R.time});y+=24;
-  const rowLines=(sec,row)=>row.map((v,i)=>wrap(v,sec.w[i]*CW-12,10.5,0));
+  if(T.band){ // 上方滿版色帶
+    const top=PM-12,bh=R.proj?64:50;
+    ops.push({t:'rect',x:0,y:0,w:PW,h:top+bh,c:T.band});
+    ops.push({t:'rect',x:0,y:top+bh,w:PW,h:3,c:T.acc});
+    let tx=PM;
+    if(T.logo&&R.logo){const lh=bh-8,lw=lh*R.logo.width/R.logo.height;ops.push({t:'img',im:R.logo,x:PM,y:top+2,w:lw,h:lh});tx+=lw+12}
+    let ty=top+20;
+    ops.push({t:'text',x:tx,y:ty,s:19,b:1,c:T.bandTx,str:R.title+'　數量報表'});
+    if(R.proj){ty+=17;ops.push({t:'text',x:tx,y:ty,s:11.5,c:T.bandTx,str:'工程名稱：'+R.proj})}
+    ops.push({t:'text',x:tx,y:ty+15,s:10,c:T.sub,str:'匯出時間：'+R.time});
+    y=top+bh+3+20;
+  }else{ // 工程表單：置中標題＋雙線＋資訊框
+    ops.push({t:'text',x:PW/2,y:PM+16,s:20,b:1,c:'#000',str:R.title+'　數量報表',al:'center'});
+    ops.push({t:'rect',x:PM,y:PM+26,w:CW,h:1.6,c:'#000'});ops.push({t:'rect',x:PM,y:PM+30,w:CW,h:0.6,c:'#000'});
+    y=PM+40;
+    ops.push({t:'box',x:PM,y,w:CW,h:22,c:'#000'});
+    ops.push({t:'text',x:PM+6,y:y+15,s:10.5,c:'#000',str:'工程名稱：'+(R.proj||'')});
+    ops.push({t:'text',x:PM+CW-6,y:y+15,s:10.5,c:'#000',str:'匯出時間：'+R.time,al:'right'});
+    y+=22+20;
+  }
+  const rowLines=(sec,row)=>row.map((v,i)=>wrap(v,sec.w[i]*CW-12,10.5,i===sec.q));
   for(const sec of R.secs){
-    const head=()=>{ops.push({t:'rect',x:PM,y,w:CW,h:22,c:'#1f3a5f'});
-      let x=PM;sec.cols.forEach((c,i)=>{const w=sec.w[i]*CW;ops.push({t:'text',x:sec.num[i]?x+w-6:x+6,y:y+15,s:10.5,b:1,c:'#fff',str:c,al:sec.num[i]?'right':'left'});x+=w});y+=22};
+    const head=()=>{ops.push({t:'rect',x:PM,y,w:CW,h:22,c:T.head});
+      let x=PM;sec.cols.forEach((c,i)=>{const w=sec.w[i]*CW;if(T.grid)ops.push({t:'box',x,y,w,h:22,c:T.line});
+        ops.push({t:'text',x:sec.num[i]?x+w-6:x+6,y:y+15,s:10.5,b:1,c:T.headTx,str:c,al:sec.num[i]?'right':'left'});x+=w});y+=22};
     const first=rowLines(sec,sec.rows[0]||['']);const fh=Math.max(...first.map(l=>l.length))*14+8;
     const subL=sec.sub?wrap(sec.sub,CW,9.5,0):[];
     if(y+26+subL.length*13+22+fh>BOT)newPage();
-    ops.push({t:'rect',x:PM,y:y+2,w:4,h:15,c:'#e4572e'});
-    ops.push({t:'text',x:PM+10,y:y+15,s:13,b:1,c:'#1f3a5f',str:sec.h});y+=24;
+    ops.push({t:'rect',x:PM,y:y+2,w:4,h:15,c:T.acc});
+    ops.push({t:'text',x:PM+10,y:y+15,s:13,b:1,c:T.sec,str:sec.h});y+=24;
     subL.forEach(l=>{ops.push({t:'text',x:PM,y:y+10,s:9.5,c:'#627080',str:l});y+=13});if(subL.length)y+=4;
     head();
     sec.rows.forEach((row,ri)=>{
       const L=rowLines(sec,row);const h=Math.max(...L.map(l=>l.length))*14+8;
-      if(y+h>BOT){newPage();ops.push({t:'text',x:PM,y:y+12,s:10.5,b:1,c:'#1f3a5f',str:sec.h+'（續）'});y+=20;head()}
-      if(ri%2)ops.push({t:'rect',x:PM,y,w:CW,h,c:'#f3f6fa'});
-      let x=PM;L.forEach((lines,i)=>{const w=sec.w[i]*CW;lines.forEach((ln,k)=>ops.push({t:'text',x:sec.num[i]?x+w-6:x+6,y:y+15+k*14,s:10.5,b:sec.num[i]&&i===1?1:0,c:'#16202c',str:ln,al:sec.num[i]?'right':'left'}));x+=w});
-      y+=h;ops.push({t:'rect',x:PM,y:y-0.5,w:CW,h:0.6,c:'#d3dce6'});
+      if(y+h>BOT){newPage();ops.push({t:'text',x:PM,y:y+12,s:10.5,b:1,c:T.sec,str:sec.h+'（續）'});y+=20;head()}
+      if(T.zebra&&ri%2)ops.push({t:'rect',x:PM,y,w:CW,h,c:T.zebra});
+      let x=PM;L.forEach((lines,i)=>{const w=sec.w[i]*CW,isQ=i===sec.q;
+        if(T.grid)ops.push({t:'box',x,y,w,h,c:T.line});
+        lines.forEach((ln,k)=>ops.push({t:'text',x:sec.num[i]?x+w-6:x+6,y:y+15+k*14,s:10.5,b:isQ?1:0,c:isQ?QTY:'#16202c',str:ln,al:sec.num[i]?'right':'left'}));x+=w});
+      y+=h;if(!T.grid)ops.push({t:'rect',x:PM,y:y-0.5,w:CW,h:0.6,c:T.line});
     });
     y+=18;
   }
-  ops.push({t:'text',x:PM,y:y+4,s:8.5,c:'#8a96a5',str:'※ 用量依單價分析每單位用量計算，已含損耗；叫料為整包、整塊進位後數量。'});
+  if(y+12>BOT)newPage();
+  ops.push({t:'text',x:PM,y:y+4,s:8.5,c:'#8a96a5',str:'※ 用量依單價分析每單位用量計算，已含損耗；紅字為計算出的用量。'});
   return pages;
 }
-async function renderPDF(R){
+function loadImg(src){return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src})}
+async function renderPDF(R,T){
   try{await document.fonts.ready}catch(e){}
-  const pages=layoutPDF(R),N=pages.length,imgs=[];
+  if(T.logo)R={...R,logo:await loadImg('logo.png?v=47')};
+  const pages=layoutPDF(R,T),N=pages.length,imgs=[];
   for(let i=0;i<N;i++){
     const c=document.createElement('canvas');c.width=Math.round(PW*PS);c.height=Math.round(PH*PS);
     const g=c.getContext('2d');g.scale(PS,PS);g.fillStyle='#fff';g.fillRect(0,0,PW,PH);g.textBaseline='alphabetic';
     for(const o of pages[i]){
       if(o.t==='rect'){g.fillStyle=o.c;g.fillRect(o.x,o.y,o.w,o.h)}
+      else if(o.t==='box'){g.strokeStyle=o.c;g.lineWidth=0.7;g.strokeRect(o.x,o.y,o.w,o.h)}
+      else if(o.t==='img'){g.drawImage(o.im,o.x,o.y,o.w,o.h)}
       else{g.font=`${o.b?700:400} ${o.s}px ${FONT}`;g.fillStyle=o.c;g.textAlign=o.al||'left';g.fillText(o.str,o.x,o.y)}
     }
     g.font=`400 8.5px ${FONT}`;g.fillStyle='#8a96a5';g.textAlign='left';g.fillText(R.title,PM,PH-PM+4);
@@ -779,24 +822,63 @@ function zipStore(files){
   e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cd,true);e.setUint32(16,off,true);
   return [...chunks,...central,new Uint8Array(e.buffer)];
 }
-function buildXLSX(R){
+function buildXLSX(R,T){
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  const rows=[];const add=(cells,st=0)=>rows.push({cells,st});
-  add([R.title+' 數量報表'],2);if(R.proj)add(['工程名稱：'+R.proj]);add(['匯出時間：'+R.time]);add([]);
-  R.secs.forEach(s=>{add([s.h],1);if(s.sub)add([s.sub]);add(s.cols,3);
-    s.rows.forEach(r=>add(r.map((v,i)=>{const t=String(v).replace(/,/g,'');return s.num[i]&&/^-?\d+(\.\d+)?$/.test(t)?Number(t):v})));add([])});
-  const col=i=>'ABCDEFGH'[i];
-  const sd=rows.map((r,ri)=>`<row r="${ri+1}">`+r.cells.map((v,ci)=>{const ref=col(ci)+(ri+1);
-    if(v===''||v==null)return r.st?`<c r="${ref}" s="${r.st}"/>`:'';
-    return typeof v==='number'?`<c r="${ref}" s="${r.st||4}"><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"${r.st?` s="${r.st}"`:''}><is><t>${esc(v)}</t></is></c>`}).join('')+'</row>').join('');
+  const X5=T.xl,CWX=[40,22,12,62]; // 欄寬（字元）
+  const dispW=s=>[...String(s)].reduce((a,ch)=>a+(ch.charCodeAt(0)>255?2:1.05),0);
+  const rows=[],merges=[];
+  const line=(v,st,ht)=>{rows.push({cells:[v,'','',''],st:[st,st,st,st],ht});merges.push(`A${rows.length}:D${rows.length}`)};
+  line(R.title+'　數量報表',2,32);
+  if(R.proj)line('工程名稱：'+R.proj,8,18);
+  line('匯出時間：'+R.time,8,18);
+  rows.push({cells:[]});
+  R.secs.forEach(s=>{
+    rows.push({cells:[s.h],st:[1],ht:20});if(s.sub)rows.push({cells:[s.sub],st:[9]});
+    rows.push({cells:s.cols,st:s.cols.map(()=>3),ht:20});
+    s.rows.forEach(r=>{
+      const cells=r.map((v,i)=>{const t=String(v).replace(/,/g,'');return s.num[i]&&/^-?\d+(\.\d+)?$/.test(t)?Number(t):v});
+      const st=cells.map((v,i)=>typeof v==='number'?(i===s.q?5:4):(i===s.q?7:6));
+      const n=Math.max(1,...cells.map((v,i)=>typeof v==='number'?1:String(v).split('\n').reduce((a,ln)=>a+Math.max(1,Math.ceil(dispW(ln)/(CWX[i]-2))),0)));
+      rows.push({cells,st,ht:n>1?n*15+4:null});
+    });
+    rows.push({cells:[]});
+  });
+  const sd=rows.map((r,ri)=>`<row r="${ri+1}"${r.ht?` ht="${r.ht}" customHeight="1"`:''}>`+r.cells.map((v,ci)=>{const ref='ABCD'[ci]+(ri+1),st=r.st?r.st[ci]:0;
+    if(v===''||v==null)return st?`<c r="${ref}" s="${st}"/>`:'';
+    return typeof v==='number'?`<c r="${ref}" s="${st||4}"><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"${st?` s="${st}"`:''}><is><t xml:space="preserve">${esc(v)}</t></is></c>`}).join('')+'</row>').join('');
+  const bd=c=>['left','right','top','bottom'].map(k=>`<${k} style="thin"><color rgb="${c}"/></${k}>`).join('')+'<diagonal/>';
+  const bandFill=X5.band?`<fill><patternFill patternType="solid"><fgColor rgb="${X5.band}"/></patternFill></fill>`:'<fill><patternFill patternType="none"/></fill>';
+  const styles='<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+   +'<fonts count="7"><font><sz val="11"/><name val="Microsoft JhengHei"/></font>'
+   +`<font><b/><sz val="12"/><color rgb="${X5.sec}"/><name val="Microsoft JhengHei"/></font>`
+   +`<font><b/><sz val="16"/><color rgb="${X5.bandTx}"/><name val="Microsoft JhengHei"/></font>`
+   +`<font><b/><sz val="11"/><color rgb="${X5.headTx}"/><name val="Microsoft JhengHei"/></font>`
+   +'<font><b/><sz val="11"/><color rgb="FFD42A22"/><name val="Microsoft JhengHei"/></font>'
+   +`<font><sz val="10"/><color rgb="${X5.band?X5.bandTx:'FF333333'}"/><name val="Microsoft JhengHei"/></font>`
+   +'<font><sz val="10"/><color rgb="FF627080"/><name val="Microsoft JhengHei"/></font></fonts>'
+   +`<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="${X5.head}"/></patternFill></fill>${bandFill}</fills>`
+   +`<borders count="2"><border/><border>${bd(X5.border)}</border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs>`
+   +'<cellXfs count="10"><xf/>'
+   +'<xf fontId="1" applyFont="1"/>'
+   +'<xf fontId="2" fillId="3" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+   +'<xf fontId="3" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+   +'<xf borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf>'
+   +'<xf fontId="4" borderId="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf>'
+   +'<xf borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'
+   +'<xf fontId="4" borderId="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="top" wrapText="1"/></xf>'
+   +'<xf fontId="5" fillId="3" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+   +'<xf fontId="6" applyFont="1"/></cellXfs></styleSheet>';
   const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   return new Blob(zipStore([
     {name:'[Content_Types].xml',data:X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
     {name:'_rels/.rels',data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
     {name:'xl/workbook.xml',data:X+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="工程數量" sheetId="1" r:id="rId1"/></sheets></workbook>'},
     {name:'xl/_rels/workbook.xml.rels',data:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
-    {name:'xl/styles.xml',data:X+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.###"/></numFmts><fonts count="4"><font><sz val="11"/><name val="Microsoft JhengHei"/></font><font><b/><sz val="12"/><color rgb="FF2F4858"/><name val="Microsoft JhengHei"/></font><font><b/><sz val="15"/><name val="Microsoft JhengHei"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Microsoft JhengHei"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2F4858"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf/><xf fontId="1" applyFont="1"/><xf fontId="2" applyFont="1"/><xf fontId="3" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="164" applyNumberFormat="1"/></cellXfs></styleSheet>'},
-    {name:'xl/worksheets/sheet1.xml',data:X+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="40" customWidth="1"/><col min="2" max="2" width="24" customWidth="1"/><col min="3" max="3" width="12" customWidth="1"/><col min="4" max="4" width="30" customWidth="1"/><col min="5" max="5" width="44" customWidth="1"/></cols><sheetData>'+sd+'</sheetData></worksheet>'},
+    {name:'xl/styles.xml',data:X+styles},
+    {name:'xl/worksheets/sheet1.xml',data:X+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><cols>'
+      +CWX.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')+'</cols><sheetData>'+sd+'</sheetData>'
+      +`<mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`
+      +'<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>'}
   ]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 
@@ -808,7 +890,7 @@ async function doExport(kind){
   store('qc_proj',$('expProj').value);
   toast(kind==='pdf'?'產生 PDF 中…':'產生 Excel 中…');
   try{
-    const blob=kind==='pdf'?await renderPDF(R):buildXLSX(R);
+    const T=RT[RTK]||RT.blue,blob=kind==='pdf'?await renderPDF(R,T):buildXLSX(R,T);
     showReady(blob,expName(R,kind==='pdf'?'pdf':'xlsx'));
   }catch(e){toast('匯出失敗，請再試一次')}
 }
