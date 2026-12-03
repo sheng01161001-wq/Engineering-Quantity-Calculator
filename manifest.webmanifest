@@ -1,6 +1,6 @@
 {
   "name": "工程數量計算機",
-  "short_name": "工程數量計算",
+  "short_name": "工程數量計算機",
   "description": "輸入尺寸，自動算出面積、泥作工項用量、鋼筋、混凝土與清運數量",
   "lang": "zh-Hant-TW",
   "start_url": "./",
