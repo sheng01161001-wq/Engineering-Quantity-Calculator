@@ -284,10 +284,25 @@ input[type=text]{text-align:left}
     <div style="margin-top:8px;text-align:right"><button class="linkbtn" onclick="clearHist()">清除全部紀錄</button></div>
   </details>
 
+  <details class="card" id="aboutCard">
+    <summary>關於這個 App（免費聲明）</summary>
+    <div style="font-size:14px;line-height:1.7">
+      <p style="margin:0 0 8px">👷 這是一位<b>在工地現場工作的工程人員</b>自己寫的小工具。每次算磁磚要叫幾箱、水泥要幾包都要翻單價分析表，乾脆寫成手機 App，算完直接傳 LINE。</p>
+      <div class="res" style="margin:0 0 8px">
+        <b>✅ 完全免費</b>：不用註冊、不用加好友、不用付錢、沒有廣告。<br>
+        <b>🔒 資料不上傳</b>：所有計算都在你的手機裡完成。<br>
+        <b>⚠️ 防詐騙</b>：這個 App 不會跟你要錢、帳號或個人資料。有人用這個 App 的名義跟你收錢，就是假的。
+      </div>
+      <p style="margin:0 0 8px">📐 工項用量是從實際工程的單價分析表整理的<b>參考值</b>，實際請依現場狀況和合作廠商的數字調整。</p>
+      <p style="margin:0">💬 發現哪個用量不對、或想加什麼工項，直接在介紹貼文下面留言告訴我就好（有 GitHub 帳號的也可以到 <a href="https://github.com/sheng01161001-wq/Engineering-Quantity-Calculator/issues" target="_blank" rel="noopener">這裡</a> 留言）。</p>
+    </div>
+    <button class="btn" style="width:100%;margin-top:12px" onclick="shareApp()">📤 分享給同事</button>
+  </details>
+
   <div class="note" style="text-align:center;margin-top:14px">
     <button class="btn" id="installBtn" style="display:none;width:100%;margin-bottom:10px">📲 安裝到手機</button>
     <span id="installTip">Android：瀏覽器選單 →「安裝應用程式」／iPhone：Safari 分享鈕 →「加入主畫面」</span>
-    <div style="margin-top:6px;opacity:.7">版本 v42</div>
+    <div style="margin-top:6px;opacity:.7">版本 v43</div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -405,6 +420,14 @@ function summary(){
   return s;
 }
 
+// 分享 App 網址給同事（手機用系統分享，電腦就複製網址）
+const APP_URL='https://sheng01161001-wq.github.io/Engineering-Quantity-Calculator/';
+async function shareApp(){
+  const text='工程數量計算機：輸入尺寸就算出磁磚、水泥、鋼筋、混凝土用量，免費、不用註冊、可離線。';
+  if(navigator.share){try{await navigator.share({title:'工程數量計算機',text,url:APP_URL});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text+'\n'+APP_URL);toast('網址已複製，可以貼到 LINE')}
+  catch(_){prompt('複製下面文字分享給同事',text+' '+APP_URL)}
+}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)}
 async function copyResult(){
   const s=summary();
