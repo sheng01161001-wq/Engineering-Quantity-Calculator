@@ -134,7 +134,7 @@ input[type=text]{text-align:left}
 <body>
 <div class="wrap">
   <header>
-    <img class="logo" src="logo.png?v=47" alt="工程數量計算機">
+    <img class="logo" src="logo-full.png?v=1" alt="工程數量計算機">
     <div>
       <h1>工程數量計算機</h1>
       <p>輸入尺寸 → 面積、鋼筋、磁磚、混凝土、泥作工項用量</p>
@@ -334,7 +334,7 @@ input[type=text]{text-align:left}
   <div class="note" style="text-align:center;margin-top:14px">
     <button class="btn" id="installBtn" style="display:none;width:100%;margin-bottom:10px">📲 安裝到手機</button>
     <span id="installTip">Android：瀏覽器選單 →「安裝應用程式」／iPhone：Safari 分享鈕 →「加入主畫面」</span>
-    <div style="margin-top:6px;opacity:.7">版本 v50</div>
+    <div style="margin-top:6px;opacity:.7">版本 v51</div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -775,7 +775,7 @@ function layoutPDF(R,T){
 function loadImg(src){return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src})}
 async function renderPDF(R,T){
   try{await document.fonts.ready}catch(e){}
-  if(T.logo)R={...R,logo:await loadImg('logo.png?v=47')};
+  if(T.logo)R={...R,logo:await loadImg('logo-full.png?v=1')};
   const pages=layoutPDF(R,T),N=pages.length,imgs=[];
   for(let i=0;i<N;i++){
     const c=document.createElement('canvas');c.width=Math.round(PW*PS);c.height=Math.round(PH*PS);
