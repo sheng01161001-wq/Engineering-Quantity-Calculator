@@ -113,7 +113,7 @@
       <input type="file" id="restoreFile" accept=".json,application/json" hidden>
     </details>
   </div>
-  <p class="muted" style="text-align:center">版本 v2</p>
+  <p class="muted" style="text-align:center">版本 v3</p>
 </main>
 
 <div class="bar">
@@ -345,6 +345,24 @@ $('date').value = todayStr();
 showSettings(); showRec($('date').value); refresh();
 if (!DB.settings.projectName) $('setBox').open = true;
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+<script>
+// 使用人數紀錄（2026-12-04）：只記「今天有一支手機打開了這個程式」（亂數手機代號＋手機種類），不記名字、不記內容。
+// 同一支手機同一個程式 30 分鐘最多記一次；本機測試不記。存在缺失改善系統後端「使用紀錄」工作表（試用管理選單 14 看）。
+(function (app) {
+  try {
+    if (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/.test(location.hostname)) return;
+    const now = Date.now(), k = 'xbc_ping_' + app;
+    if (now - (+localStorage.getItem(k) || 0) < 18e5) return;
+    let dev = localStorage.getItem('xbc_dev');
+    if (!/^[a-z0-9]{6,40}$/i.test(dev || '')) { dev = (Math.random().toString(36).slice(2) + now.toString(36) + Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/g, '').slice(0, 24); localStorage.setItem('xbc_dev', dev); }
+    const ua = navigator.userAgent, m = /Android[^;)]*;\s*([^;)]+?)(?:\s+Build|\))/.exec(ua);
+    const kind = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone'
+      : m && !/^(K|wv)$/.test(m[1].trim()) ? 'Android ' + m[1].trim() : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : '其他';
+    localStorage.setItem(k, now);
+    fetch('https://script.google.com/macros/s/AKfycbw6hJC78rNUJjAZUvaN8ylKUuTXpjKQ4LGHtv83mAXuLJWLil1WrXy1ZIkUci63kqAAIA/exec', { method: 'POST', body: JSON.stringify({ action: 'ping', app, dev, ua: kind }) }).catch(() => {});
+  } catch (e) {}
+})('daily');
 </script>
 </body>
 </html>

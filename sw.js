@@ -1,5 +1,5 @@
 // 工程數量計算機 離線快取。更新內容時把版本號 +1。
-const CACHE = 'qcalc-v61';
+const CACHE = 'qcalc-v62';
 const FILES = ['./', './index.html', './manifest.webmanifest?v=47',
   './icon-192.png?v=47', './icon-512.png?v=47', './apple-touch-icon.png?v=47', './logo-full.png?v=1', './favicon.ico?v=47', './install.js?v=5'];
 self.addEventListener('install', e => {
