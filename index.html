@@ -318,7 +318,7 @@ input[type=text]{text-align:left}
 
   <div class="note" style="text-align:center;margin-top:14px">
     <button class="btn" data-install style="width:100%;margin-bottom:10px"><i class="ic" data-ic="phone"></i>安裝到手機（放到桌面）</button>
-    <div style="margin-top:6px;opacity:.7">版本 v59</div>
+    <div style="margin-top:6px;opacity:.7">版本 v60</div>
   </div>
 </div>
 <script>/* 小圖示（SVG 線條），依 data-ic 填入 */
@@ -351,7 +351,7 @@ function conv(n){if(!n.closest||!n.closest('.pwa-ov,.pwa-ar,.pwa-up'))return;
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)conv(n);else if(n.nodeType===3&&n.parentElement)conv(n.parentElement)}))).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
-<script src="install.js?v=3"></script>
+<script src="install.js?v=4"></script>
 <div class="toast" id="toast"></div>
 <div class="modal hidden" id="readyModal" onclick="if(event.target===this)closeReady()">
   <div class="mbox">

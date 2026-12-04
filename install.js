@@ -36,10 +36,10 @@ html.pwa-noinstall [data-install]{display:none!important}
 .pwa-st small{display:block;color:#6e6353;font-size:13px}
 .pwa-bt{display:block;width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;font:inherit;font-size:16px;font-weight:bold;cursor:pointer;background:var(--install-accent,#b8862b);color:#fff}
 .pwa-bt.g{background:#eee7d8;color:#1f1a12}
-.pwa-st .ios{display:inline-flex;align-items:center;justify-content:center;vertical-align:-7px;margin:0 3px;width:30px;height:30px;border-radius:50%;background:#e9e9ee;color:#1c1c1e}
-.pwa-st .ios svg{width:18px;height:18px;margin:0;stroke:currentColor;vertical-align:0}
-.pwa-st .ios.sq{border-radius:8px;background:none;width:24px;height:24px}.pwa-st .ios.sq svg{width:24px;height:24px}
-.pwa-st .ios.add{width:auto;height:26px;padding:0 12px;border-radius:13px;background:#0a84ff;color:#fff;font-weight:bold;font-size:14px;vertical-align:-5px}
+.pwa-sh .ios{display:inline-flex;align-items:center;justify-content:center;vertical-align:-7px;margin:0 3px;width:30px;height:30px;border-radius:50%;background:#e9e9ee;color:#1c1c1e}
+.pwa-sh .ios svg{width:18px;height:18px;margin:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:0}
+.pwa-sh .ios.sq{border-radius:8px;background:none;width:24px;height:24px}.pwa-sh .ios.sq svg{width:24px;height:24px}
+.pwa-sh .ios.add{width:auto;height:26px;padding:0 12px;border-radius:13px;background:#0a84ff;color:#fff;font-weight:bold;font-size:14px;vertical-align:-5px}
 .pwa-ar{position:fixed;left:50%;bottom:calc(4px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:44px;color:#fff;text-shadow:0 2px 8px #000;z-index:10000;animation:pwaB 1s ease-in-out infinite;pointer-events:none}
 @keyframes pwaB{50%{transform:translate(-50%,10px)}}`;
   (document.head || root).appendChild(css);
