@@ -78,7 +78,7 @@ html.pwa-noinstall [data-install]{display:none!important}
         <button class="pwa-bt g" data-pwa-copy>📋 複製網址</button>`);
       const ext = ov.querySelector('[data-pwa-ext]');
       if (ext) ext.onclick = () => { const u = new URL(url()); u.searchParams.set('openExternalBrowser', '1'); location.href = u.toString(); };
-      ov.querySelector('[data-pwa-copy]').onclick = e => copyUrl(e.target);
+      ov.querySelector('[data-pwa-copy]').onclick = e => copyUrl(e.currentTarget);
       return;
     }
     if (isIOS && !iosOther) {
@@ -103,7 +103,7 @@ html.pwa-noinstall [data-install]{display:none!important}
         ${st(1, `點網址列右邊的「分享」${IOS.share}`)}
         ${st(2, `點<b>「加入主畫面」</b>${IOS.add}<small>找不到的話，請改用 Safari 打開這個網址再做一次</small>`)}
         ${st(3, `按${IOS.ok}`)}
-        <button class="pwa-bt g" data-pwa-copy>📋 複製網址</button>`).querySelector('[data-pwa-copy]').onclick = e => copyUrl(e.target);
+        <button class="pwa-bt g" data-pwa-copy>📋 複製網址</button>`).querySelector('[data-pwa-copy]').onclick = e => copyUrl(e.currentTarget);
       return;
     }
     if (isAndroid) {
