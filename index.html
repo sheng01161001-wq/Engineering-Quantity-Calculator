@@ -183,6 +183,7 @@ input[type=text]{text-align:left}
       <div class="grid hidden" id="tileOpt" style="margin-top:10px">
         <div><label>磚縫寬度</label><select id="tJ"></select></div>
         <div><label>貼法</label><select id="tP"></select></div>
+        <div style="grid-column:1/-1"><label>磁磚損耗 %（自己填；空白＝預設）</label><input id="tL" type="number" inputmode="decimal" min="0" max="100" step="0.5" placeholder="預設"></div>
       </div>
       <div class="note hidden" id="tileTip"></div>
       <div class="grid" style="margin-top:10px">
@@ -304,7 +305,7 @@ input[type=text]{text-align:left}
 
   <div class="note" style="text-align:center;margin-top:14px">
     <button class="btn" data-install style="width:100%;margin-bottom:10px">📲 安裝到手機（放到桌面）</button>
-    <div style="margin-top:6px;opacity:.7">版本 v54</div>
+    <div style="margin-top:6px;opacity:.7">版本 v55</div>
   </div>
 </div>
 <script src="install.js?v=2"></script>
@@ -495,9 +496,11 @@ function tileCalc(it,o){
   const j=o&&o.j!=null&&o.j!=='d'&&TJ.includes(String(o.j))?String(o.j):'d';
   const g=j==='d'?ti.g0:+j;
   const p=o&&ti.pats.includes(o.p)?o.p:ti.pats[0];
-  const add=TP[p][2],loss=ti.loss+add;
+  const add=TP[p][2],dl=ti.loss+add;
+  const cl=o&&o.l!=null&&o.l!==''&&isFinite(+o.l)&&+o.l>=0&&+o.l<=100?+o.l:null; // 自訂損耗 %（蓋掉預設）
+  const loss=cl!=null?cl:dl;
   const per=10000/((ti.a+g/10)*(ti.b+g/10)); // 每 m² 理論片數（磚＋縫）
-  return {ti,j,g,p,add,loss,per,qty:per*(1+loss/100),lab:`${g?'縫'+g+'mm':'無縫'}・${TP[p][1]}`};
+  return {ti,j,g,p,add,loss,dl,cl,per,qty:per*(1+loss/100),lab:`${g?'縫'+g+'mm':'無縫'}・${TP[p][1]}${cl!=null?'・損耗'+cl+'%':''}`};
 }
 function itemTitle(it,o){const tc=tileCalc(it,o);return it.t+(tc?'（'+tc.lab+'）':'')}
 function wLines(it,m2,o){
@@ -505,7 +508,7 @@ function wLines(it,m2,o){
   return {amt,ls:it.L.map(([n,u,q,note],idx)=>{
     if(tc){
       if(idx===tc.ti.k){q=tc.qty;
-        note=`含損耗 ${tc.loss}%（基本 ${tc.ti.loss}%${tc.add?'＋'+TP[tc.p][1]+' '+tc.add+'%':''}）；每m²理論 ${f(tc.per,2)} 片（磚 ${tc.ti.a}×${tc.ti.b}cm＋縫 ${tc.g}mm）`;}
+        note=`含損耗 ${tc.loss}%（${tc.cl!=null?'自訂；預設 '+tc.dl+'%':'基本 '+tc.ti.loss+'%'+(tc.add?'＋'+TP[tc.p][1]+' '+tc.add+'%':'')}）；每m²理論 ${f(tc.per,2)} 片（磚 ${tc.ti.a}×${tc.ti.b}cm＋縫 ${tc.g}mm）`;}
       else if(/填縫|勾縫/.test(n)&&u==='包'){
         if(!tc.g){q=0;note='無縫（密貼）不需填縫；實際若留約 1mm 細縫，請改選 1mm'}
         else if(tc.g!==tc.ti.g0){q=q*tc.g/tc.ti.g0;if(/最少1包\/12坪/.test(note||''))q=Math.max(q,1/(12*3.30579));note=`依縫寬 ${tc.g}mm 換算（原表以 ${tc.ti.g0}mm 計，用量與縫寬成正比）`+(note?'；原備註：'+note:'')}
@@ -513,7 +516,7 @@ function wLines(it,m2,o){
     }
     const tq=q*amt;return {n,u,tq,note,r:orderQty(tq,u)}})};
 }
-function tileOpts(){return {j:$('tJ').value||'d',p:$('tP').value}}
+function tileOpts(){const l=$('tL').value.trim();return {j:$('tJ').value||'d',p:$('tP').value,...(l!==''?{l}:{})}}
 let tileKey='';
 function syncTile(it){ // 依目前工項顯示／重建 縫寬、貼法 下拉
   const ti=tileInfo(it);
@@ -531,7 +534,10 @@ function syncTile(it){ // 依目前工項顯示／重建 縫寬、貼法 下拉
     $('tP').value=pp;
   }
   const tc=tileCalc(it,tileOpts());
-  const tips=[`損耗 ${tc.loss}%＝基本 ${tc.ti.loss}%（依磚大小、工法）${tc.add?'＋'+TP[tc.p][1]+' '+tc.add+'%':''}`];
+  $('tL').placeholder=`預設 ${tc.dl}%`;
+  const tlv=$('tL').value.trim(),tlBad=tlv!==''&&tc.cl==null;
+  const tips=[tc.cl!=null?`損耗用自訂 ${tc.cl}%（預設是 ${tc.dl}%，清空就恢復）`:`損耗 ${tc.loss}%＝基本 ${tc.ti.loss}%（依磚大小、工法）${tc.add?'＋'+TP[tc.p][1]+' '+tc.add+'%':''}`];
+  if(tlBad)tips.unshift('⚠ 自訂損耗要填 0～100，現在先用預設 '+tc.dl+'%。');
   if(!tc.g)tips.push('無縫（密貼）：片數不扣縫，填縫劑不計。');
   if(tc.p==='half'&&Math.max(ti.a,ti.b)>=60)tips.push('⚠ 長邊 60cm 以上的磚，交丁 1/2 容易有高低差（磚面微翹），業界多改用交丁 1/3。');
   if(tc.p==='diag')tips.push('斜貼四周都要斜切，碎料多。');
@@ -559,7 +565,7 @@ function calcW(m2raw){
 function addToList(){
   if(!wLast||wLast.m2<=0){toast('請先輸入長、寬/高');return}
   const u=unit==='cm'?100:1;
-  wList.push({i:wLast.i,m2:wLast.m2,...(wLast.to?{j:wLast.to.j,p:wLast.to.p}:{}),d:`${last.useM2?f(num('M2'))+'m²':f(last.L*u,2)+'×'+f(last.W*u,2)+unit}${last.N>1?' ×'+last.N+'處':''}${num('wOpen')>0?' −'+f(num('wOpen'))+'m²':''}`});
+  wList.push({i:wLast.i,m2:wLast.m2,...(wLast.to?{j:wLast.to.j,p:wLast.to.p,...(wLast.to.l!=null?{l:wLast.to.l}:{})}:{}),d:`${last.useM2?f(num('M2'))+'m²':f(last.L*u,2)+'×'+f(last.W*u,2)+unit}${last.N>1?' ×'+last.N+'處':''}${num('wOpen')>0?' −'+f(num('wOpen'))+'m²':''}`});
   store('qc_wlist2',JSON.stringify(wList));renderList();$('listCard').open=true;toast('已加入清單');
 }
 function delList(k){wList.splice(k,1);store('qc_wlist2',JSON.stringify(wList));renderList()}
