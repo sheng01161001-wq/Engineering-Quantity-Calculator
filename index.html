@@ -50,6 +50,10 @@ p .ic,.res .ic{margin-right:4px}
 .card h2 .ic{animation:icPulse 2.4s ease-in-out infinite}
 @keyframes icPulse{0%,100%{filter:drop-shadow(0 0 2px #31c6ff) drop-shadow(0 0 5px #1aa3ff)}50%{filter:drop-shadow(0 0 4px #7fe0ff) drop-shadow(0 0 12px #1aa3ff)}}
 @media (prefers-reduced-motion:reduce){.card h2 .ic{animation:none}}
+.pwa-sh .ic{color:#0b78d6;filter:drop-shadow(0 0 3px #48b8ff);margin-right:4px}
+.pwa-up .ic{color:#bff2ff;margin-right:6px}
+.pwa-ar .ic{width:1em;height:1em;color:#7fe0ff;filter:drop-shadow(0 0 4px #31c6ff) drop-shadow(0 0 10px #1aa3ff)}
+.pwa-ar .ic svg{stroke-width:2.6}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .grid.g3{grid-template-columns:repeat(3,1fr)}
 label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
@@ -314,7 +318,7 @@ input[type=text]{text-align:left}
 
   <div class="note" style="text-align:center;margin-top:14px">
     <button class="btn" data-install style="width:100%;margin-bottom:10px"><i class="ic" data-ic="phone"></i>安裝到手機（放到桌面）</button>
-    <div style="margin-top:6px;opacity:.7">版本 v58</div>
+    <div style="margin-top:6px;opacity:.7">版本 v59</div>
   </div>
 </div>
 <script>/* 小圖示（SVG 線條），依 data-ic 填入 */
@@ -330,11 +334,24 @@ input[type=text]{text-align:left}
  chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
  share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.3 10.8 7.4-3.6M8.3 13.2l7.4 3.6"/>',
  clip:'<rect x="5" y="4.5" width="14" height="17" rx="1.5"/><path d="M9 3h6v3H9z"/><path d="m8.5 13 2.2 2.2L15.5 10.5"/>',
- phone:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M12 7v7M9.2 11.5 12 14.3l2.8-2.8"/><path d="M11 18.5h2"/>'};
+ phone:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M12 7v7M9.2 11.5 12 14.3l2.8-2.8"/><path d="M11 18.5h2"/>',
+ down:'<path d="M12 3v16M5.5 12.5 12 19l6.5-6.5"/>',
+ refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/>'};
 const go=()=>document.querySelectorAll('i.ic[data-ic]').forEach(e=>{const d=P[e.dataset.ic];if(d){e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';e.setAttribute('aria-hidden','true')}});
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+// 安裝說明視窗、更新提示（install.js 產生）裡的表情符號 → 同款霓虹小圖示
+const EM={'📲':'phone','📋':'clip','✅':'check','🔄':'refresh','⬇':'down'},RE=/(📲|📋|✅|🔄|⬇)️?/gu;
+function conv(n){if(!n.closest||!n.closest('.pwa-ov,.pwa-ar,.pwa-up'))return;
+  const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),a=[];while(w.nextNode())a.push(w.currentNode);
+  a.forEach(t=>{const v=t.nodeValue;RE.lastIndex=0;if(!RE.test(v))return;RE.lastIndex=0;
+    const f=document.createDocumentFragment();let last=0,m;
+    while((m=RE.exec(v))){if(m.index>last)f.appendChild(document.createTextNode(v.slice(last,m.index)));
+      const i=document.createElement('i');i.className='ic';i.setAttribute('aria-hidden','true');i.innerHTML='<svg viewBox="0 0 24 24">'+P[EM[m[1]]]+'</svg>';f.appendChild(i);last=RE.lastIndex}
+    if(last<v.length)f.appendChild(document.createTextNode(v.slice(last)));t.parentNode.replaceChild(f,t)})}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)conv(n);else if(n.nodeType===3&&n.parentElement)conv(n.parentElement)}))).observe(document.documentElement,{childList:true,subtree:true});
+})();
 </script>
-<script src="install.js?v=2"></script>
+<script src="install.js?v=3"></script>
 <div class="toast" id="toast"></div>
 <div class="modal hidden" id="readyModal" onclick="if(event.target===this)closeReady()">
   <div class="mbox">

@@ -36,11 +36,21 @@ html.pwa-noinstall [data-install]{display:none!important}
 .pwa-st small{display:block;color:#6e6353;font-size:13px}
 .pwa-bt{display:block;width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;font:inherit;font-size:16px;font-weight:bold;cursor:pointer;background:var(--install-accent,#b8862b);color:#fff}
 .pwa-bt.g{background:#eee7d8;color:#1f1a12}
+.pwa-st .ios{display:inline-flex;align-items:center;justify-content:center;vertical-align:-7px;margin:0 3px;width:30px;height:30px;border-radius:50%;background:#e9e9ee;color:#1c1c1e}
+.pwa-st .ios svg{width:18px;height:18px;margin:0;stroke:currentColor;vertical-align:0}
+.pwa-st .ios.sq{border-radius:8px;background:none;width:24px;height:24px}.pwa-st .ios.sq svg{width:24px;height:24px}
+.pwa-st .ios.add{width:auto;height:26px;padding:0 12px;border-radius:13px;background:#0a84ff;color:#fff;font-weight:bold;font-size:14px;vertical-align:-5px}
 .pwa-ar{position:fixed;left:50%;bottom:calc(4px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:44px;color:#fff;text-shadow:0 2px 8px #000;z-index:10000;animation:pwaB 1s ease-in-out infinite;pointer-events:none}
 @keyframes pwaB{50%{transform:translate(-50%,10px)}}`;
   (document.head || root).appendChild(css);
-  const SHARE = '<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
-  const ADD = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  // iPhone Safari 畫面上真的長這樣的按鈕（照使用者 2026-12-04 實際操作截圖：≡ → 分享 → 檢視較多 → 加入主畫面 → 加入）
+  const IOS = {
+    menu: '<span class="ios"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></span>',
+    share: '<span class="ios"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H5v11h14V10h-2"/></svg></span>',
+    more: '<span class="ios"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>',
+    add: '<span class="ios sq"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span>',
+    ok: '<span class="ios add">加入</span>'
+  };
   const st = (n, h) => `<div class="pwa-st"><i>${n}</i><div>${h}</div></div>`;
   function close() { document.querySelectorAll('.pwa-ov,.pwa-ar').forEach(e => e.remove()); }
   function sheet(html, opt) {
@@ -50,7 +60,7 @@ html.pwa-noinstall [data-install]{display:none!important}
     ov.innerHTML = `<div class="pwa-sh">${html}<button class="pwa-bt g" data-pwa-close>知道了</button></div>`;
     ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-pwa-close]')) close(); });
     document.body.appendChild(ov);
-    if (opt && opt.arrow) { const a = document.createElement('div'); a.className = 'pwa-ar'; a.textContent = '⬇'; document.body.appendChild(a); }
+    if (opt && opt.arrow) { const a = document.createElement('div'); a.className = 'pwa-ar'; a.textContent = '⬇'; if (opt.arrowLeft) a.style.left = opt.arrowLeft; document.body.appendChild(a); }
     return ov;
   }
   const url = () => location.href.split('#')[0];
@@ -72,17 +82,27 @@ html.pwa-noinstall [data-install]{display:none!important}
       return;
     }
     if (isIOS && !iosOther) {
-      sheet(`<h3>📲 放到 iPhone 桌面</h3><p class="m">蘋果不能一鍵安裝，照下面 3 步做一次就好（約 10 秒）。</p>
-        ${st(1, `點 Safari ${isIPad ? '<b>右上角</b>' : '<b>最下面</b>'}的「分享」${SHARE}<small>新版 iPhone：先點右下角「•••」，再點「分享」</small>`)}
-        ${st(2, `往下滑，點<b>「加入主畫面」</b>${ADD}`)}
-        ${st(3, '按右上角<b>「加入」</b>，桌面就會出現「' + name + '」')}`, { arrow: !isIPad, top: isIPad });
+      if (isIPad) {
+        sheet(`<h3>📲 放到 iPad 桌面</h3><p class="m">蘋果不能一鍵安裝，照下面做一次就好（約 10 秒）。</p>
+          ${st(1, `點 Safari <b>右上角</b>的「分享」${IOS.share}`)}
+          ${st(2, `往下滑，點<b>「加入主畫面」</b>${IOS.add}`)}
+          ${st(3, `按右上角${IOS.ok}，桌面就會出現「${name}」`)}`, { top: true });
+        return;
+      }
+      sheet(`<h3>📲 放到 iPhone 桌面</h3><p class="m">蘋果不能一鍵安裝，照下面做一次就好（約 15 秒）。</p>
+        ${st(1, `點最下面網址列<b>左邊</b>的${IOS.menu}<small>下面的箭頭指的就是它</small>`)}
+        ${st(2, `點<b>「分享」</b>${IOS.share}`)}
+        ${st(3, `點右下角<b>「檢視較多」</b>${IOS.more}`)}
+        ${st(4, `點<b>「加入主畫面」</b>${IOS.add}`)}
+        ${st(5, `按右上角藍色的${IOS.ok}，桌面就會出現「${name}」`)}
+        <p class="m" style="margin-top:10px">舊版 iPhone（最下面有一排按鈕、沒有 ≡）：直接點最下面中間的「分享」${IOS.share}，再從第 3 步做（沒有「檢視較多」就往下滑找「加入主畫面」）。</p>`, { arrow: true, arrowLeft: '26%' });
       return;
     }
     if (isIOS) {
       sheet(`<h3>📲 放到 iPhone 桌面</h3>
-        ${st(1, `點網址列右邊的「分享」${SHARE}`)}
-        ${st(2, `點<b>「加入主畫面」</b>${ADD}<small>找不到的話，請改用 Safari 打開這個網址再做一次</small>`)}
-        ${st(3, '按<b>「加入」</b>')}
+        ${st(1, `點網址列右邊的「分享」${IOS.share}`)}
+        ${st(2, `點<b>「加入主畫面」</b>${IOS.add}<small>找不到的話，請改用 Safari 打開這個網址再做一次</small>`)}
+        ${st(3, `按${IOS.ok}`)}
         <button class="pwa-bt g" data-pwa-copy>📋 複製網址</button>`).querySelector('[data-pwa-copy]').onclick = e => copyUrl(e.target);
       return;
     }
