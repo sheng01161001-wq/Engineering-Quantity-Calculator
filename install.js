@@ -107,5 +107,40 @@ html.pwa-noinstall [data-install]{display:none!important}
   window.addEventListener('appinstalled', () => { deferred = null; installed = true; close(); refresh(); });   // 裝好了，這個分頁也不用再顯示
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-install]'); if (b) { e.preventDefault(); install(); } });
   refresh();
-  window.InstallApp = { install, guide, refresh };
+
+  // ── 有新版就提醒（手機 App 關掉常常只是暫停，不會重新讀網頁）──
+  // 回到畫面時跟伺服器拿最新的網頁比版本號（缺失改善：VERSION = 'vN'；計算機：版本 vN），不一樣就在上面出現「有新版本」橫條，點了才重新整理（不會打斷正在填的東西）
+  const verOf = t => { const m = String(t).match(/VERSION = '(v\d+)'|版本 (v\d+)/); return m ? m[1] || m[2] : ''; };
+  let lastCheck = 0;
+  async function checkUpdate() {
+    if (Date.now() - lastCheck < 60000 || !navigator.onLine) return;
+    lastCheck = Date.now();
+    try {
+      const mine = verOf(root.outerHTML);
+      if (!mine) return;
+      const r = await fetch(location.href.split('#')[0], { cache: 'no-store' });
+      if (!r.ok) return;
+      const theirs = verOf(await r.text());
+      if (theirs && theirs !== mine) showUpdate(theirs);
+    } catch (e) {}   // 沒網路就算了
+  }
+  function showUpdate(v) {
+    if (document.querySelector('.pwa-up')) return;
+    const b = document.createElement('div');
+    b.className = 'pwa-up';
+    b.textContent = '🔄 有新版本 ' + v + '，點這裡更新';
+    b.onclick = async () => {
+      b.textContent = '更新中…';
+      try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}
+      location.reload();
+    };
+    document.body.appendChild(b);
+  }
+  css.textContent += `.pwa-up{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9998;background:var(--install-accent,#b8862b);color:#fff;font:bold 15px "Microsoft JhengHei","PingFang TC",sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}`;
+  const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]updtest/.test(location.search);
+  if (!isLocal && location.protocol.startsWith('http')) {
+    setTimeout(checkUpdate, 4000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+  }
+  window.InstallApp = { install, guide, refresh, checkUpdate };
 })();
