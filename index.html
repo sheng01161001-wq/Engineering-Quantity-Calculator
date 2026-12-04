@@ -41,7 +41,15 @@ header p{margin:2px 0 0;font-size:12px;color:var(--muted)}
 .tabs small{display:block;font-weight:400;font-size:11px}
 .card{background:var(--card);padding:14px;margin-top:14px;border:1.5px solid var(--line)}
 .card h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
-.card h2 .dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--accent)}
+/* 小圖示：藍色霓虹發光（v56，使用者從 6 款挑 A：藍色霓虹） */
+.ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.27em;flex:none;color:#7fe0ff;filter:drop-shadow(0 0 2px #31c6ff) drop-shadow(0 0 6px #1aa3ff)}
+.ic svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.btn .ic{margin-right:6px;color:#0b78d6;filter:drop-shadow(0 0 3px #48b8ff)}
+.btn .ic.lt{color:#bff2ff;filter:drop-shadow(0 0 2px #31c6ff) drop-shadow(0 0 6px #1aa3ff)}
+p .ic,.res .ic{margin-right:4px}
+.card h2 .ic{animation:icPulse 2.4s ease-in-out infinite}
+@keyframes icPulse{0%,100%{filter:drop-shadow(0 0 2px #31c6ff) drop-shadow(0 0 5px #1aa3ff)}50%{filter:drop-shadow(0 0 4px #7fe0ff) drop-shadow(0 0 12px #1aa3ff)}}
+@media (prefers-reduced-motion:reduce){.card h2 .ic{animation:none}}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .grid.g3{grid-template-columns:repeat(3,1fr)}
 label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
@@ -150,7 +158,7 @@ input[type=text]{text-align:left}
   <!-- 尺寸輸入 -->
   <div class="card" id="dimCard">
     <div class="unitrow">
-      <h2 style="margin:0;white-space:nowrap"><span class="dot"></span>尺寸</h2>
+      <h2 style="margin:0;white-space:nowrap"><i class="ic" data-ic="dot"></i>尺寸</h2>
       <div class="seg hidden" id="inSeg">
         <button data-i="dim" class="on">長×寬</button>
         <button data-i="m2">輸入 m²</button>
@@ -176,7 +184,7 @@ input[type=text]{text-align:left}
   <!-- ===== 面積模式 ===== -->
   <div id="modeA">
     <div class="card">
-      <h2><span class="dot"></span>工項用量</h2>
+      <h2><i class="ic" data-ic="dot"></i>工項用量</h2>
       <div class="chips" id="wCats"></div>
       <select id="wMeth" style="margin-top:10px;display:none"></select>
       <select id="wItem" style="margin-top:10px"></select>
@@ -261,12 +269,12 @@ input[type=text]{text-align:left}
   </div>
 
   <div class="card">
-    <h2><span class="dot"></span>匯出報表</h2>
+    <h2><i class="ic" data-ic="dot"></i>匯出報表</h2>
     <label>工程名稱（選填，會印在報表上）</label>
     <input id="expProj" type="text" placeholder="例：冀晨 5F 浴室" style="font-size:16px">
     <div class="actions" style="margin-top:12px">
-      <button class="btn" onclick="doExport('pdf')">📄 匯出 PDF</button>
-      <button class="btn" style="background:#2b7a3d" onclick="doExport('xlsx')">📊 匯出 Excel</button>
+      <button class="btn" onclick="doExport('pdf')"><i class="ic" data-ic="pdf"></i>匯出 PDF</button>
+      <button class="btn" style="background:#2b7a3d" onclick="doExport('xlsx')"><i class="ic lt" data-ic="xls"></i>匯出 Excel</button>
     </div>
     <div class="note">面積頁：有加入清單就匯出整份清單＋合併總用量，沒有則匯出目前選的工項（鋼筋區塊有展開時一併匯出）。體積頁：匯出混凝土、清運數量。</div>
   </div>
@@ -285,34 +293,51 @@ input[type=text]{text-align:left}
   <details class="card" id="aboutCard">
     <summary>關於這個 App（免費聲明）</summary>
     <div style="font-size:14px;line-height:1.7">
-      <p style="margin:0 0 8px">👷 這是一位<b>在工地現場工作的工程人員</b>自己寫的小工具。每次算磁磚要叫幾箱、水泥要幾包都要翻單價分析表，乾脆寫成手機 App，算完直接傳 LINE。</p>
+      <p style="margin:0 0 8px"><i class="ic" data-ic="helmet"></i>這是一位<b>在工地現場工作的工程人員</b>自己寫的小工具。每次算磁磚要叫幾箱、水泥要幾包都要翻單價分析表，乾脆寫成手機 App，算完直接傳 LINE。</p>
       <div class="res" style="margin:0 0 8px">
-        <b>✅ 完全免費</b>：不用註冊、不用加好友、不用付錢、沒有廣告。<br>
-        <b>🔒 資料不上傳</b>：所有計算都在你的手機裡完成。<br>
-        <b>⚠️ 防詐騙</b>：這個 App 不會跟你要錢、帳號或個人資料。有人用這個 App 的名義跟你收錢，就是假的。
+        <b><i class="ic" data-ic="check"></i>完全免費</b>：不用註冊、不用加好友、不用付錢、沒有廣告。<br>
+        <b><i class="ic" data-ic="lock"></i>資料不上傳</b>：所有計算都在你的手機裡完成。<br>
+        <b><i class="ic" data-ic="warn"></i>防詐騙</b>：這個 App 不會跟你要錢、帳號或個人資料。有人用這個 App 的名義跟你收錢，就是假的。
       </div>
-      <p style="margin:0 0 8px">📐 工項用量是從實際工程的單價分析表整理的<b>參考值</b>，實際請依現場狀況和合作廠商的數字調整。</p>
-      <p style="margin:0">💬 發現哪個用量不對、或想加什麼工項，按下面的「意見回饋」告訴我（1 分鐘就好，也可以在介紹貼文下面留言）。</p>
+      <p style="margin:0 0 8px"><i class="ic" data-ic="ruler"></i>工項用量是從實際工程的單價分析表整理的<b>參考值</b>，實際請依現場狀況和合作廠商的數字調整。</p>
+      <p style="margin:0"><i class="ic" data-ic="chat"></i>發現哪個用量不對、或想加什麼工項，按下面的「意見回饋」告訴我（1 分鐘就好，也可以在介紹貼文下面留言）。</p>
     </div>
-    <button class="btn" style="width:100%;margin-top:12px" onclick="shareApp()">📤 分享給同事</button>
+    <button class="btn" style="width:100%;margin-top:12px" onclick="shareApp()"><i class="ic" data-ic="share"></i>分享給同事</button>
   </details>
 
   <div class="card" id="siteCard" style="text-align:center">
-    <button class="btn" style="width:100%" onclick="window.open('https://sheng01161001-wq.github.io/Site-Helper/feedback.html?app=calc','_blank')">💬 意見回饋（1 分鐘）</button>
-    <button class="btn" style="width:100%;margin-top:8px" onclick="window.open('https://sheng01161001-wq.github.io/Site-Helper/?from=calc','_blank')">📋 也試試「缺失改善系統」：拍照開缺失單傳 LINE</button>
+    <button class="btn" style="width:100%" onclick="window.open('https://sheng01161001-wq.github.io/Site-Helper/feedback.html?app=calc','_blank')"><i class="ic" data-ic="chat"></i>意見回饋（1 分鐘）</button>
+    <button class="btn" style="width:100%;margin-top:8px" onclick="window.open('https://sheng01161001-wq.github.io/Site-Helper/?from=calc','_blank')"><i class="ic" data-ic="clip"></i>也試試「缺失改善系統」：拍照開缺失單傳 LINE</button>
     <div class="note" style="margin-top:6px">工地小幫手系列・同一位工地人員寫的</div>
   </div>
 
   <div class="note" style="text-align:center;margin-top:14px">
-    <button class="btn" data-install style="width:100%;margin-bottom:10px">📲 安裝到手機（放到桌面）</button>
-    <div style="margin-top:6px;opacity:.7">版本 v55</div>
+    <button class="btn" data-install style="width:100%;margin-bottom:10px"><i class="ic" data-ic="phone"></i>安裝到手機（放到桌面）</button>
+    <div style="margin-top:6px;opacity:.7">版本 v56</div>
   </div>
 </div>
+<script>/* 小圖示（SVG 線條），依 data-ic 填入 */
+(function(){const P={
+ pdf:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+ xls:'<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 10h16M4 15h16M10 4v16"/>',
+ dot:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+ helmet:'<path d="M4 16a8 8 0 0 1 16 0"/><path d="M3 16h18v2H3z"/><path d="M10 8.3V5h4v3.3"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>',
+ lock:'<rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3"/>',
+ warn:'<path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.3v.2"/>',
+ ruler:'<path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l1.5 1.5M13 7l2 2"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+ share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.3 10.8 7.4-3.6M8.3 13.2l7.4 3.6"/>',
+ clip:'<rect x="5" y="4.5" width="14" height="17" rx="1.5"/><path d="M9 3h6v3H9z"/><path d="m8.5 13 2.2 2.2L15.5 10.5"/>',
+ phone:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M12 7v7M9.2 11.5 12 14.3l2.8-2.8"/><path d="M11 18.5h2"/>'};
+const go=()=>document.querySelectorAll('i.ic[data-ic]').forEach(e=>{const d=P[e.dataset.ic];if(d){e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';e.setAttribute('aria-hidden','true')}});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+</script>
 <script src="install.js?v=2"></script>
 <div class="toast" id="toast"></div>
 <div class="modal hidden" id="readyModal" onclick="if(event.target===this)closeReady()">
   <div class="mbox">
-    <div style="font-weight:900;font-size:17px">✅ 檔案已產生</div>
+    <div style="font-weight:900;font-size:17px"><i class="ic" data-ic="check" style="margin-right:6px"></i>檔案已產生</div>
     <div id="readyName" style="font-size:13px;color:var(--muted);margin:6px 0 14px;word-break:break-all"></div>
     <button class="btn" id="readyShare" style="width:100%;margin-bottom:8px" onclick="shareReady()">分享 / 存到手機（LINE、檔案）</button>
     <button class="btn sec" style="width:100%;margin-bottom:8px" onclick="downloadReady()">下載</button>
