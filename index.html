@@ -235,27 +235,6 @@ input[type=text]{text-align:left}
     </details>
 
     <details class="card" open>
-      <summary>鋼筋用量（含筋率估算）</summary>
-      <div class="grid">
-        <div><label>構件類型</label>
-          <select id="vType">
-            <option value="90">樓板（約 90 kg/m³）</option>
-            <option value="180">梁（約 180 kg/m³）</option>
-            <option value="220">柱（約 220 kg/m³）</option>
-            <option value="90">牆（約 90 kg/m³）</option>
-            <option value="100" selected>基礎 / 筏基（約 100 kg/m³）</option>
-            <option value="custom">自訂</option>
-          </select></div>
-        <div><label>含筋率 kg/m³</label><input id="vRate" type="number" inputmode="decimal" value="100"></div>
-      </div>
-      <div class="res">
-        <div class="row"><span>鋼筋重量</span><b id="oVKg">0<small>kg</small></b></div>
-        <div class="row"><span>約合</span><b id="oVTon">0<small>噸</small></b></div>
-      </div>
-      <div class="note">含筋率為一般經驗值，實際請以結構圖計算為準。</div>
-    </details>
-
-    <details class="card" open>
       <summary>廢棄物 / 土方清運</summary>
       <div class="grid">
         <div><label>材料類型</label>
@@ -268,15 +247,7 @@ input[type=text]{text-align:left}
           </select></div>
         <div><label>鬆方係數</label><input id="wSwell" type="number" inputmode="decimal" value="1.5"></div>
         <div><label>單位重 t/m³（實方）</label><input id="wDen" type="number" inputmode="decimal" value="1.6"></div>
-        <div><label>車型</label>
-          <select id="wTruck">
-            <option value="2|3">3.5 噸小貨車</option>
-            <option value="6|8">11 噸貨車</option>
-            <option value="12|20" selected>砂石車 / 大卡車</option>
-            <option value="custom">自訂</option>
-          </select></div>
-        <div><label>每車容量 m³</label><input id="wCapV" type="number" inputmode="decimal" value="12"></div>
-        <div><label>每車載重 噸</label><input id="wCapT" type="number" inputmode="decimal" value="20"></div>
+        <div><label>每車可載 m³（鬆方）</label><input id="wCapV" type="number" inputmode="decimal" value="12"></div>
       </div>
       <div class="res">
         <div class="row"><span>實方體積</span><b id="oWSolid">0<small>m³</small></b></div>
@@ -284,7 +255,7 @@ input[type=text]{text-align:left}
         <div class="row"><span>重量</span><b id="oWTon">0<small>噸</small></b></div>
         <div class="row"><span>清運車次</span><b id="oWTrip">0<small>車次</small></b></div>
       </div>
-      <div class="note">車次取「容量」與「載重」兩者較多者，避免超載。車型數值為一般參考，請依合作車行調整。</div>
+      <div class="note">車次＝鬆方體積 ÷ 每車可載 m³（無條件進位）。每車可載多少請依合作車行調整。</div>
     </details>
   </div>
 
@@ -296,7 +267,7 @@ input[type=text]{text-align:left}
       <button class="btn" onclick="doExport('pdf')">📄 匯出 PDF</button>
       <button class="btn" style="background:#2b7a3d" onclick="doExport('xlsx')">📊 匯出 Excel</button>
     </div>
-    <div class="note">面積頁：有加入清單就匯出整份清單＋合併總用量，沒有則匯出目前選的工項（鋼筋區塊有展開時一併匯出）。體積頁：匯出混凝土、鋼筋、清運數量。</div>
+    <div class="note">面積頁：有加入清單就匯出整份清單＋合併總用量，沒有則匯出目前選的工項（鋼筋區塊有展開時一併匯出）。體積頁：匯出混凝土、清運數量。</div>
   </div>
 
   <div class="actions">
@@ -334,7 +305,7 @@ input[type=text]{text-align:left}
   <div class="note" style="text-align:center;margin-top:14px">
     <button class="btn" id="installBtn" style="display:none;width:100%;margin-bottom:10px">📲 安裝到手機</button>
     <span id="installTip">Android：瀏覽器選單 →「安裝應用程式」／iPhone：Safari 分享鈕 →「加入主畫面」</span>
-    <div style="margin-top:6px;opacity:.7">版本 v51</div>
+    <div style="margin-top:6px;opacity:.7">版本 v52</div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -390,11 +361,7 @@ $('inSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 if(load('qc_in')==='m2')inMode='m2';
 
 /* presets */
-$('vType').addEventListener('change',()=>{if($('vType').value!=='custom')$('vRate').value=$('vType').value;calc()});
-$('vRate').addEventListener('input',()=>{$('vType').value='custom'});
 $('wType').addEventListener('change',()=>{const [s,d]=$('wType').value.split('|');$('wSwell').value=s;$('wDen').value=d;calc()});
-$('wTruck').addEventListener('change',()=>{const v=$('wTruck').value;if(v!=='custom'){const [a,b]=v.split('|');$('wCapV').value=a;$('wCapT').value=b}calc()});
-['wCapV','wCapT'].forEach(id=>$(id).addEventListener('input',()=>{$('wTruck').value='custom'}));
 
 let last = {};
 function calc(){
@@ -421,12 +388,11 @@ function calc(){
     const con=vol*(1+num('cLoss')/100);const order=ceilQ(con*2)/2;
     const tr=num('cTruck');
     set('oCon',f(con,2),'m³');set('oConOrder',f(order,1),'m³');set('oConTruck',f(tr>0?ceilQ(order/tr):0,0),'車');
-    const vkg=vol*num('vRate');set('oVKg',f(vkg,0),'kg');set('oVTon',f(vkg/1000,2),'噸');
     const loose=vol*num('wSwell'),ton=vol*num('wDen');
-    const cv=num('wCapV'),ct=num('wCapT');
-    const trips=vol>0?Math.max(cv>0?ceilQ(loose/cv):0,ct>0?ceilQ(ton/ct):0):0;
+    const cv=num('wCapV');
+    const trips=vol>0&&cv>0?ceilQ(loose/cv):0;   // 車次只看每車可載幾 m³（鬆方）
     set('oWSolid',f(vol,2),'m³');set('oWLoose',f(loose,2),'m³');set('oWTon',f(ton,2),'噸');set('oWTrip',f(trips,0),'車次');
-    Object.assign(last,{vol,con,order,ctr:tr>0?ceilQ(order/tr):0,vkg,loose,ton,trips,
+    Object.assign(last,{vol,con,order,ctr:tr>0?ceilQ(order/tr):0,loose,ton,trips,
       wname:$('wType').selectedOptions[0].textContent});
   }
 }
@@ -446,7 +412,6 @@ function summary(){
     s=`【體積計算】${d(last.L)} × ${d(last.W)} × ${d(last.H)}${last.N>1?' × '+last.N+'處':''}
 體積：${f(last.vol,3)} m³
 混凝土（含損耗）：${f(last.con)} m³，叫料 ${f(last.order,1)} m³，${last.ctr} 車
-鋼筋（${$('vRate').value} kg/m³）：${f(last.vkg,0)} kg（${f(last.vkg/1000,2)} 噸）
 清運（${last.wname}）：鬆方 ${f(last.loose)} m³，${f(last.ton)} 噸，${last.trips} 車次`;
   }
   return s;
@@ -692,11 +657,10 @@ function reportData(){
       rows:[['體積',f(last.vol,3),'m³',''],
         ['混凝土（含損耗）',f(last.con,2),'m³',`損耗 ${$('cLoss').value}%`],
         ['混凝土叫料',f(last.order,1),'m³',`${last.ctr} 車（每車 ${$('cTruck').value} m³）`],
-        ['鋼筋重量',f(last.vkg,0),'kg',`含筋率 ${$('vRate').value} kg/m³`],
         ['清運－實方',f(last.vol,2),'m³',last.wname],
         ['清運－鬆方',f(last.loose,2),'m³',`鬆方係數 ${$('wSwell').value}`],
         ['清運－重量',f(last.ton,2),'噸',''],
-        ['清運車次',f(last.trips,0),'車次',`每車 ${$('wCapV').value} m³／${$('wCapT').value} 噸`]]});
+        ['清運車次',f(last.trips,0),'車次',`每車 ${$('wCapV').value} m³`]]});
   }
   const d=new Date(),p2=n=>String(n).padStart(2,'0');
   return {title:'工程數量計算機',proj:$('expProj').value.trim(),
