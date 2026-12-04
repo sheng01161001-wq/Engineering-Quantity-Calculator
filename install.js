@@ -1,0 +1,111 @@
+// 📲 安裝到手機（工地小幫手系列共用：缺失改善系統、工程數量計算機各放一份，內容一樣）
+// 用法：任何按鈕加 data-install 屬性就會變成「安裝到手機」按鈕（畫面重畫也沒關係）。
+//  - 安卓 Chrome／Edge（有 beforeinstallprompt）：一鍵安裝
+//  - iPhone／iPad：蘋果不讓網頁自己安裝 → 跳圖解（分享 → 加入主畫面 → 加入）
+//  - LINE、FB 等 App 裡開的網頁：不能安裝 → 教他用 Safari／Chrome 打開（LINE 可直接跳外部瀏覽器）
+//  - 已經從桌面打開（standalone）或電腦上不能裝：按鈕自動藏起來
+'use strict';
+(function () {
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isIPad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(ua);
+  const isLine = /\bLine\//i.test(ua);
+  const inApp = isLine || /FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|Messenger/i.test(ua);
+  const iosOther = isIOS && /CriOS|FxiOS|EdgiOS/.test(ua);   // iPhone 上的 Chrome／Firefox／Edge
+  const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  let deferred = null, installed = false;
+  const root = document.documentElement;
+  // 能不能顯示按鈕：從桌面打開的不顯示；電腦（非手機）只有瀏覽器支援安裝時才顯示
+  function refresh() {
+    const show = !standalone() && !installed && (deferred || isIOS || isAndroid || inApp);
+    root.classList.toggle('pwa-noinstall', !show);
+  }
+  const css = document.createElement('style');
+  css.textContent = `
+html.pwa-noinstall [data-install]{display:none!important}
+.pwa-ov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom));font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+.pwa-ov.arr{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.pwa-ov.top{align-items:flex-start;padding-top:calc(12px + env(safe-area-inset-top))}
+.pwa-sh{background:#fffdf8;color:#1f1a12;width:100%;max-width:440px;border-radius:18px;padding:18px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.4);max-height:85vh;overflow:auto}
+.pwa-sh h3{margin:0 0 4px;font-size:19px}.pwa-sh .m{color:#6e6353;font-size:14px;margin:0 0 10px}
+.pwa-st{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:16px;line-height:1.5}
+.pwa-st i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--install-accent,#b8862b);color:#fff;font-style:normal;font-weight:bold;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:1px}
+.pwa-st b{color:var(--install-accent,#9a6b14)}
+.pwa-st svg{width:22px;height:22px;vertical-align:-5px;margin:0 2px;stroke:#0a84ff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pwa-st small{display:block;color:#6e6353;font-size:13px}
+.pwa-bt{display:block;width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;font:inherit;font-size:16px;font-weight:bold;cursor:pointer;background:var(--install-accent,#b8862b);color:#fff}
+.pwa-bt.g{background:#eee7d8;color:#1f1a12}
+.pwa-ar{position:fixed;left:50%;bottom:calc(4px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:44px;color:#fff;text-shadow:0 2px 8px #000;z-index:10000;animation:pwaB 1s ease-in-out infinite;pointer-events:none}
+@keyframes pwaB{50%{transform:translate(-50%,10px)}}`;
+  (document.head || root).appendChild(css);
+  const SHARE = '<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+  const ADD = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  const st = (n, h) => `<div class="pwa-st"><i>${n}</i><div>${h}</div></div>`;
+  function close() { document.querySelectorAll('.pwa-ov,.pwa-ar').forEach(e => e.remove()); }
+  function sheet(html, opt) {
+    close();
+    const ov = document.createElement('div');
+    ov.className = 'pwa-ov' + (opt && opt.top ? ' top' : '') + (opt && opt.arrow ? ' arr' : '');   // 有箭頭就往上留位置
+    ov.innerHTML = `<div class="pwa-sh">${html}<button class="pwa-bt g" data-pwa-close>知道了</button></div>`;
+    ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-pwa-close]')) close(); });
+    document.body.appendChild(ov);
+    if (opt && opt.arrow) { const a = document.createElement('div'); a.className = 'pwa-ar'; a.textContent = '⬇'; document.body.appendChild(a); }
+    return ov;
+  }
+  const url = () => location.href.split('#')[0];
+  async function copyUrl(btn) {
+    try { await navigator.clipboard.writeText(url()); btn.textContent = '✅ 已複製，貼到 Safari／Chrome 打開'; }
+    catch (e) { prompt('複製這個網址，貼到 Safari／Chrome 打開：', url()); }
+  }
+  function guide() {
+    const name = document.title.replace(/｜.*$/, '').replace(/[<>&"]/g, '');
+    if (inApp) {
+      const ov = sheet(`<h3>📲 先用瀏覽器打開</h3><p class="m">${isLine ? 'LINE' : '這個 App'} 裡面開的網頁不能放到桌面。</p>
+        ${st(1, isLine ? '按下面的「用瀏覽器打開」' : `點右上角「⋯」→ 選<b>「用瀏覽器開啟」</b>（或「在 ${isIOS ? 'Safari' : 'Chrome'} 中開啟」）`)}
+        ${st(2, '打開後再按一次<b>「📲 安裝到手機」</b>')}
+        ${isLine ? '<button class="pwa-bt" data-pwa-ext>用瀏覽器打開</button>' : ''}
+        <button class="pwa-bt g" data-pwa-copy>📋 複製網址</button>`);
+      const ext = ov.querySelector('[data-pwa-ext]');
+      if (ext) ext.onclick = () => { const u = new URL(url()); u.searchParams.set('openExternalBrowser', '1'); location.href = u.toString(); };
+      ov.querySelector('[data-pwa-copy]').onclick = e => copyUrl(e.target);
+      return;
+    }
+    if (isIOS && !iosOther) {
+      sheet(`<h3>📲 放到 iPhone 桌面</h3><p class="m">蘋果不能一鍵安裝，照下面 3 步做一次就好（約 10 秒）。</p>
+        ${st(1, `點 Safari ${isIPad ? '<b>右上角</b>' : '<b>最下面</b>'}的「分享」${SHARE}<small>新版 iPhone：先點右下角「•••」，再點「分享」</small>`)}
+        ${st(2, `往下滑，點<b>「加入主畫面」</b>${ADD}`)}
+        ${st(3, '按右上角<b>「加入」</b>，桌面就會出現「' + name + '」')}`, { arrow: !isIPad, top: isIPad });
+      return;
+    }
+    if (isIOS) {
+      sheet(`<h3>📲 放到 iPhone 桌面</h3>
+        ${st(1, `點網址列右邊的「分享」${SHARE}`)}
+        ${st(2, `點<b>「加入主畫面」</b>${ADD}<small>找不到的話，請改用 Safari 打開這個網址再做一次</small>`)}
+        ${st(3, '按<b>「加入」</b>')}
+        <button class="pwa-bt g" data-pwa-copy>📋 複製網址</button>`).querySelector('[data-pwa-copy]').onclick = e => copyUrl(e.target);
+      return;
+    }
+    if (isAndroid) {
+      sheet(`<h3>📲 放到手機桌面</h3>
+        ${st(1, '點瀏覽器右上角<b>「⋮」</b><small>三星瀏覽器：點右下角「≡」</small>')}
+        ${st(2, '點<b>「安裝應用程式」</b>或<b>「加到主畫面」</b>')}
+        ${st(3, '再按<b>「安裝」</b>或<b>「新增」</b>')}`, { top: true });
+      return;
+    }
+    sheet(`<h3>📲 安裝到電腦</h3>${st(1, '點網址列右邊的安裝圖示，或瀏覽器選單 →<b>「安裝」</b>')}`);
+  }
+  async function install() {
+    if (deferred) {
+      const d = deferred; deferred = null;
+      try { d.prompt(); await d.userChoice; } catch (e) { guide(); }
+      refresh(); return;
+    }
+    guide();
+  }
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; refresh(); });
+  window.addEventListener('appinstalled', () => { deferred = null; installed = true; close(); refresh(); });   // 裝好了，這個分頁也不用再顯示
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-install]'); if (b) { e.preventDefault(); install(); } });
+  refresh();
+  window.InstallApp = { install, guide, refresh };
+})();

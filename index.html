@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* ===== 藍曬圖＋紅筆（v44） ===== */
-:root{
+:root{--install-accent:#173f74;
   --bg:#173f74; --card:transparent; --ink:#eef4fb; --muted:#a3bbd9; --line:rgba(232,241,252,.42);
   --accent:#ff5a52; --accent-btn:#e5322b; --accent-soft:rgba(255,255,255,.05); --steel:#eef4fb; --navy:#173f74; --ok:#2b8a3e;
   --num:"JetBrains Mono",ui-monospace,Consolas,monospace;
@@ -303,11 +303,11 @@ input[type=text]{text-align:left}
   </div>
 
   <div class="note" style="text-align:center;margin-top:14px">
-    <button class="btn" id="installBtn" style="display:none;width:100%;margin-bottom:10px">📲 安裝到手機</button>
-    <span id="installTip">Android：瀏覽器選單 →「安裝應用程式」／iPhone：Safari 分享鈕 →「加入主畫面」</span>
-    <div style="margin-top:6px;opacity:.7">版本 v52</div>
+    <button class="btn" data-install style="width:100%;margin-bottom:10px">📲 安裝到手機（放到桌面）</button>
+    <div style="margin-top:6px;opacity:.7">版本 v53</div>
   </div>
 </div>
+<script src="install.js?v=1"></script>
 <div class="toast" id="toast"></div>
 <div class="modal hidden" id="readyModal" onclick="if(event.target===this)closeReady()">
   <div class="mbox">
@@ -887,10 +887,7 @@ $('expProj').value=load('qc_proj')||'';
 
 /* PWA */
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
-let deferredPrompt=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').style.display='block'});
-$('installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(_){}deferredPrompt=null;$('installBtn').style.display='none'});
-if(window.matchMedia&&matchMedia('(display-mode: standalone)').matches){$('installTip').style.display='none'}
+// 安裝到手機：install.js（跟缺失改善系統共用）處理安卓一鍵安裝、iPhone 圖解、LINE 提示
 </script>
 </body>
 </html>
